@@ -52,5 +52,28 @@
   "setupFailed": "Setup failed: {error}",
   "@setupFailed": {
     "placeholders": { "error": { "type": "String" } }
-  }
+  },
+
+  "categoriesTitle": "Categories",
+  "categoriesEmpty": "No categories yet. Tap + to add one.",
+  "categoryAddButton": "Add category",
+  "categoryAddTitle": "New category",
+  "categoryNameLabel": "Category name",
+  "categoryNameHint": "e.g. Beverages",
+  "categoryRenameTitle": "Rename category",
+  "categorySaveButton": "Save",
+  "categoryCancelButton": "Cancel",
+  "categoryDeactivateTitle": "Deactivate category",
+  "categoryDeactivateConfirm": "Deactivate \"{name}\"? Items in this category will not be deleted.",
+  "@categoryDeactivateConfirm": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "categoryDeactivateButton": "Deactivate",
+  "categoryErrorEmpty": "Name cannot be empty.",
+  "categoryErrorTooLong": "Name is too long (max 60 characters).",
+  "categoryErrorDuplicate": "A category named \"{name}\" already exists.",
+  "@categoryErrorDuplicate": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "categoriesNavLabel": "Categories"
 }

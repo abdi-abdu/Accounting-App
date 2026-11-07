@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/categories/presentation/screens/categories_screen.dart';
 import '../../features/onboarding/presentation/screens/business_setup_screen.dart';
 import '../../features/onboarding/presentation/screens/login_screen.dart';
 import '../../features/onboarding/presentation/screens/signup_screen.dart';
@@ -24,6 +25,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/signup', builder: (context, state) => const SignUpScreen()),
       GoRoute(path: '/business-setup', builder: (context, state) => const BusinessSetupScreen()),
       GoRoute(path: '/home', builder: (context, state) => const PlaceholderHomeScreen()),
+      GoRoute(path: '/categories', builder: (context, state) => const CategoriesScreen()),
     ],
     redirect: (context, state) {
       final isLoggedIn = authState.valueOrNull?.session != null;

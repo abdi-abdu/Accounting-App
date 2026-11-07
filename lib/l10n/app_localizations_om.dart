@@ -106,4 +106,57 @@ class AppLocalizationsOm extends AppLocalizations {
   String setupFailed(String error) {
     return 'Qindaa\'inni hin milkoofne: $error';
   }
+
+  @override
+  String get categoriesTitle => 'Kutaalee';
+
+  @override
+  String get categoriesEmpty =>
+      'Hanga ammaa kutaaleen hin jiran. + tuqii itti dabaluu.';
+
+  @override
+  String get categoryAddButton => 'Kutaa dabaluu';
+
+  @override
+  String get categoryAddTitle => 'Kutaa haaraa';
+
+  @override
+  String get categoryNameLabel => 'Maqaa kutaa';
+
+  @override
+  String get categoryNameHint => 'Fkn: Dhugaatii';
+
+  @override
+  String get categoryRenameTitle => 'Maqaa kutaa jijjiiri';
+
+  @override
+  String get categorySaveButton => 'Kuusi';
+
+  @override
+  String get categoryCancelButton => 'Dhiisi';
+
+  @override
+  String get categoryDeactivateTitle => 'Kutaa dhaabi';
+
+  @override
+  String categoryDeactivateConfirm(String name) {
+    return '\"$name\" dhaabuu barbaaddaa? Meeshaaleen hin haqu\'aman.';
+  }
+
+  @override
+  String get categoryDeactivateButton => 'Dhaabi';
+
+  @override
+  String get categoryErrorEmpty => 'Maqaan duwwaa ta\'uu hin danda\'u.';
+
+  @override
+  String get categoryErrorTooLong => 'Maqaan dheeraadha (hamma 60 qubee).';
+
+  @override
+  String categoryErrorDuplicate(String name) {
+    return 'Kutaan \"$name\" jedhu duraan jira.';
+  }
+
+  @override
+  String get categoriesNavLabel => 'Kutaalee';
 }

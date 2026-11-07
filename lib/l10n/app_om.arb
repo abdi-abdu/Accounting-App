@@ -31,5 +31,22 @@
   "businessNameLabel": "Maqaa Daldalaa",
   "fullNameLabel": "Maqaa kee guutuu",
   "completeSetupButton": "Qindaa'ina xumuri",
-  "setupFailed": "Qindaa'inni hin milkoofne: {error}"
+  "setupFailed": "Qindaa'inni hin milkoofne: {error}",
+
+  "categoriesTitle": "Kutaalee",
+  "categoriesEmpty": "Hanga ammaa kutaaleen hin jiran. + tuqii itti dabaluu.",
+  "categoryAddButton": "Kutaa dabaluu",
+  "categoryAddTitle": "Kutaa haaraa",
+  "categoryNameLabel": "Maqaa kutaa",
+  "categoryNameHint": "Fkn: Dhugaatii",
+  "categoryRenameTitle": "Maqaa kutaa jijjiiri",
+  "categorySaveButton": "Kuusi",
+  "categoryCancelButton": "Dhiisi",
+  "categoryDeactivateTitle": "Kutaa dhaabi",
+  "categoryDeactivateConfirm": "\"{name}\" dhaabuu barbaaddaa? Meeshaaleen hin haqu'aman.",
+  "categoryDeactivateButton": "Dhaabi",
+  "categoryErrorEmpty": "Maqaan duwwaa ta'uu hin danda'u.",
+  "categoryErrorTooLong": "Maqaan dheeraadha (hamma 60 qubee).",
+  "categoryErrorDuplicate": "Kutaan \"{name}\" jedhu duraan jira.",
+  "categoriesNavLabel": "Kutaalee"
 }

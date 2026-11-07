@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/auth/auth_repository.dart';
 import '../../../../core/auth/session_state.dart';
@@ -84,6 +85,13 @@ class PlaceholderHomeScreen extends ConsumerWidget {
                 'Local DB error: $err',
                 style: const TextStyle(color: Colors.red, fontSize: 12),
               ),
+            ),
+            // TEMPORARY link to categories — remove when real nav exists (Phase 5).
+            const SizedBox(height: 16),
+            TextButton.icon(
+              onPressed: () => context.go('/categories'),
+              icon: const Icon(Icons.category_outlined),
+              label: const Text('Categories (Phase 2)'),
             ),
           ],
         ),

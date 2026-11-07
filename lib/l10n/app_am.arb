@@ -31,5 +31,22 @@
   "businessNameLabel": "የንግድ ስም",
   "fullNameLabel": "ሙሉ ስምዎ",
   "completeSetupButton": "ማዋቀሩን ጨርስ",
-  "setupFailed": "ማዋቀር አልተሳካም: {error}"
+  "setupFailed": "ማዋቀር አልተሳካም: {error}",
+
+  "categoriesTitle": "ምድቦች",
+  "categoriesEmpty": "እስካሁን ምድቦች የሉም። ለማከል + ይጫኑ።",
+  "categoryAddButton": "ምድብ አክል",
+  "categoryAddTitle": "አዲስ ምድብ",
+  "categoryNameLabel": "የምድብ ስም",
+  "categoryNameHint": "ለምሳሌ፦ መጠጦች",
+  "categoryRenameTitle": "ምድብ ስም ቀይር",
+  "categorySaveButton": "አስቀምጥ",
+  "categoryCancelButton": "ሰርዝ",
+  "categoryDeactivateTitle": "ምድቡን አቦዝን",
+  "categoryDeactivateConfirm": "\"{name}\" ን ማቦዘን ይፈልጋሉ? ዕቃዎቹ አይሰረዙም።",
+  "categoryDeactivateButton": "አቦዝን",
+  "categoryErrorEmpty": "ስሙ ባዶ ሊሆን አይችልም።",
+  "categoryErrorTooLong": "ስሙ ረጅም ነው (ከፍተኛ 60 ፊደሎች)።",
+  "categoryErrorDuplicate": "\"{name}\" ብሎ የሚጠራ ምድብ አስቀድሞ አለ።",
+  "categoriesNavLabel": "ምድቦች"
 }

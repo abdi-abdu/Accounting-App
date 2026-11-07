@@ -106,4 +106,56 @@ class AppLocalizationsAm extends AppLocalizations {
   String setupFailed(String error) {
     return 'ማዋቀር አልተሳካም: $error';
   }
+
+  @override
+  String get categoriesTitle => 'ምድቦች';
+
+  @override
+  String get categoriesEmpty => 'እስካሁን ምድቦች የሉም። ለማከል + ይጫኑ።';
+
+  @override
+  String get categoryAddButton => 'ምድብ አክል';
+
+  @override
+  String get categoryAddTitle => 'አዲስ ምድብ';
+
+  @override
+  String get categoryNameLabel => 'የምድብ ስም';
+
+  @override
+  String get categoryNameHint => 'ለምሳሌ፦ መጠጦች';
+
+  @override
+  String get categoryRenameTitle => 'ምድብ ስም ቀይር';
+
+  @override
+  String get categorySaveButton => 'አስቀምጥ';
+
+  @override
+  String get categoryCancelButton => 'ሰርዝ';
+
+  @override
+  String get categoryDeactivateTitle => 'ምድቡን አቦዝን';
+
+  @override
+  String categoryDeactivateConfirm(String name) {
+    return '\"$name\" ን ማቦዘን ይፈልጋሉ? ዕቃዎቹ አይሰረዙም።';
+  }
+
+  @override
+  String get categoryDeactivateButton => 'አቦዝን';
+
+  @override
+  String get categoryErrorEmpty => 'ስሙ ባዶ ሊሆን አይችልም።';
+
+  @override
+  String get categoryErrorTooLong => 'ስሙ ረጅም ነው (ከፍተኛ 60 ፊደሎች)።';
+
+  @override
+  String categoryErrorDuplicate(String name) {
+    return '\"$name\" ብሎ የሚጠራ ምድብ አስቀድሞ አለ።';
+  }
+
+  @override
+  String get categoriesNavLabel => 'ምድቦች';
 }

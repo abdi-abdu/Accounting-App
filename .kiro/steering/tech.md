@@ -36,7 +36,7 @@ inclusion: always
 
 - `drift: ^2.19.0` with `drift_dev: ^2.19.0` and `build_runner: ^2.4.11`
 - **Platform-conditional connection via conditional import only** (see structure.md rule 8). Never use `kIsWeb` or `Platform.*` to branch database logic at runtime.
-  - **Web**: `WasmDatabase` over OPFS (`sqlite3.wasm` + `drift_worker.dart.js`). No at-rest encryption — accepted, documented limitation.
+  - **Web**: `WasmDatabase` over OPFS or IndexedDB (`sqlite3.wasm` + `drift_worker.dart.js`). No at-rest encryption — accepted, documented limitation. OPFS (the durable path) requires `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp` headers; without them, drift falls back to `sharedIndexedDb` (IndexedDB in a shared worker). In local development without those headers, `sharedIndexedDb` is the implementation that will be reported.
   - **Mobile (future)**: `NativeDatabase` via SQLCipher (`sqlcipher_flutter_libs`). Per-device key in `FlutterSecureStorage`.
 - All Drift table definitions live in `core/database/tables/` (not inside features).
 - Re-run `dart run build_runner build --delete-conflicting-outputs` after any table change.

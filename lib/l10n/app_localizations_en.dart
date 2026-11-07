@@ -106,4 +106,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String setupFailed(String error) {
     return 'Setup failed: $error';
   }
+
+  @override
+  String get categoriesTitle => 'Categories';
+
+  @override
+  String get categoriesEmpty => 'No categories yet. Tap + to add one.';
+
+  @override
+  String get categoryAddButton => 'Add category';
+
+  @override
+  String get categoryAddTitle => 'New category';
+
+  @override
+  String get categoryNameLabel => 'Category name';
+
+  @override
+  String get categoryNameHint => 'e.g. Beverages';
+
+  @override
+  String get categoryRenameTitle => 'Rename category';
+
+  @override
+  String get categorySaveButton => 'Save';
+
+  @override
+  String get categoryCancelButton => 'Cancel';
+
+  @override
+  String get categoryDeactivateTitle => 'Deactivate category';
+
+  @override
+  String categoryDeactivateConfirm(String name) {
+    return 'Deactivate \"$name\"? Items in this category will not be deleted.';
+  }
+
+  @override
+  String get categoryDeactivateButton => 'Deactivate';
+
+  @override
+  String get categoryErrorEmpty => 'Name cannot be empty.';
+
+  @override
+  String get categoryErrorTooLong => 'Name is too long (max 60 characters).';
+
+  @override
+  String categoryErrorDuplicate(String name) {
+    return 'A category named \"$name\" already exists.';
+  }
+
+  @override
+  String get categoriesNavLabel => 'Categories';
 }

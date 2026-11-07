@@ -26,7 +26,7 @@ This requires a **platform-conditional storage backend** — the two platforms c
 
 | Platform | Local storage backend | Encryption at rest |
 |---|---|---|
-| **Web** | Drift over WebAssembly SQLite, persisted via OPFS (Origin Private File System) | **None** — no mature SQLCipher-equivalent exists for browser-based SQLite today. Data relies on standard browser storage sandboxing (same protection any website's local data gets), not a true encrypted file. This is a documented, accepted limitation, not an oversight. |
+| **Web** | Drift over WebAssembly SQLite. Persisted via OPFS (Origin Private File System) when the server sends `Cross-Origin-Opener-Policy: same-origin` + `Cross-Origin-Embedder-Policy: require-corp` headers. Without those headers (e.g. local dev), drift falls back to `sharedIndexedDb` (IndexedDB in a shared worker). Both are unencrypted at rest — accepted, documented limitation. | **None** — no mature SQLCipher-equivalent exists for browser-based SQLite today. Data relies on standard browser storage sandboxing (same protection any website's local data gets), not a true encrypted file. This is a documented, accepted limitation, not an oversight. |
 | **Mobile (later)** | Drift over native SQLite via SQLCipher | Full encryption at rest, per the original Module 5 decision, using `flutter_secure_storage` for key management |
 
 The rest of the architecture (Riverpod layers, repository pattern, sync manager, RLS/Supabase backend) is **unchanged and platform-agnostic** — only the concrete local database connection differs, selected via Dart's conditional import mechanism so the rest of the app never needs to know which platform it's running on.

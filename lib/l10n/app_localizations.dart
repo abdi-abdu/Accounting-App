@@ -273,6 +273,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Setup failed: {error}'**
   String setupFailed(String error);
+
+  /// No description provided for @categoriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get categoriesTitle;
+
+  /// No description provided for @categoriesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No categories yet. Tap + to add one.'**
+  String get categoriesEmpty;
+
+  /// No description provided for @categoryAddButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add category'**
+  String get categoryAddButton;
+
+  /// No description provided for @categoryAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New category'**
+  String get categoryAddTitle;
+
+  /// No description provided for @categoryNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category name'**
+  String get categoryNameLabel;
+
+  /// No description provided for @categoryNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Beverages'**
+  String get categoryNameHint;
+
+  /// No description provided for @categoryRenameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename category'**
+  String get categoryRenameTitle;
+
+  /// No description provided for @categorySaveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get categorySaveButton;
+
+  /// No description provided for @categoryCancelButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get categoryCancelButton;
+
+  /// No description provided for @categoryDeactivateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate category'**
+  String get categoryDeactivateTitle;
+
+  /// No description provided for @categoryDeactivateConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate \"{name}\"? Items in this category will not be deleted.'**
+  String categoryDeactivateConfirm(String name);
+
+  /// No description provided for @categoryDeactivateButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate'**
+  String get categoryDeactivateButton;
+
+  /// No description provided for @categoryErrorEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Name cannot be empty.'**
+  String get categoryErrorEmpty;
+
+  /// No description provided for @categoryErrorTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Name is too long (max 60 characters).'**
+  String get categoryErrorTooLong;
+
+  /// No description provided for @categoryErrorDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'A category named \"{name}\" already exists.'**
+  String categoryErrorDuplicate(String name);
+
+  /// No description provided for @categoriesNavLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get categoriesNavLabel;
 }
 
 class _AppLocalizationsDelegate
