@@ -27,6 +27,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signOutTooltip => 'Sign out';
 
   @override
+  String get backButtonTooltip => 'Back';
+
+  @override
   String get setupVerifiedTitle => 'Setup verified';
 
   @override
@@ -63,6 +66,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageOromo => 'Afaan Oromoo';
+
+  @override
+  String get currencySymbol => 'Birr';
+
+  @override
+  String get currencyCode => 'ETB';
 
   @override
   String get signUpTitle => 'Create your account';
@@ -138,8 +147,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoryDeactivateTitle => 'Deactivate category';
 
   @override
-  String categoryDeactivateConfirm(String name) {
+  String categoryDeactivateConfirm(Object name) {
     return 'Deactivate \"$name\"? Items in this category will not be deleted.';
+  }
+
+  @override
+  String categoryDeactivateConfirmWithCount(String name, int count) {
+    return 'Deactivate \"$name\"? This category contains $count active item(s). They will not be deleted.';
   }
 
   @override
@@ -157,5 +171,142 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get categoryShowInactive => 'Show inactive';
+
+  @override
+  String get categoryInactiveLabel => 'Inactive';
+
+  @override
+  String get categoryReactivateTitle => 'Reactivate category';
+
+  @override
+  String categoryReactivateConflict(String name, String existingName) {
+    return 'Cannot reactivate \"$name\": a category named \"$existingName\" is already active.';
+  }
+
+  @override
   String get categoriesNavLabel => 'Categories';
+
+  @override
+  String get itemsTitle => 'Items';
+
+  @override
+  String get itemsEmpty => 'No items yet. Tap + to add one.';
+
+  @override
+  String get itemAddButton => 'Add item';
+
+  @override
+  String get itemAddTitle => 'New item';
+
+  @override
+  String get itemEditTitle => 'Edit item';
+
+  @override
+  String get itemNameLabel => 'Item name';
+
+  @override
+  String get itemNameHint => 'e.g. Coca-Cola 300ml';
+
+  @override
+  String get itemCategoryLabel => 'Category';
+
+  @override
+  String get itemCategoryHint => 'Select a category';
+
+  @override
+  String get itemNoCategoriesMessage => 'No categories available';
+
+  @override
+  String get itemNoCategoriesHint =>
+      'Please create a category first before adding items.';
+
+  @override
+  String get itemCategoriesLoadError => 'Failed to load categories.';
+
+  @override
+  String get itemCategoryInactiveLabel => '(inactive)';
+
+  @override
+  String get itemCategoryInactiveCanMove =>
+      'This item\'s category is inactive. You can move it to an active category.';
+
+  @override
+  String get itemCreateCategoryButton => 'Create category';
+
+  @override
+  String get itemUnitOfMeasureLabel => 'Unit of measure';
+
+  @override
+  String get itemUnitOfMeasureHint => 'e.g. piece, kg, liter';
+
+  @override
+  String get itemUnitOtherOption => 'Other (custom)';
+
+  @override
+  String get itemUnitCustomLabel => 'Custom unit';
+
+  @override
+  String get itemUnitCustomHint => 'Enter custom unit';
+
+  @override
+  String itemSellingPriceLabel(String currency) {
+    return 'Selling price ($currency)';
+  }
+
+  @override
+  String get itemSellingPriceHint => '0.00';
+
+  @override
+  String get itemReorderThresholdLabel => 'Reorder threshold';
+
+  @override
+  String get itemReorderThresholdHint => '0';
+
+  @override
+  String get itemBarcodeLabel => 'Barcode (optional)';
+
+  @override
+  String get itemBarcodeHint => 'Enter barcode';
+
+  @override
+  String get itemSaveButton => 'Save';
+
+  @override
+  String get itemCancelButton => 'Cancel';
+
+  @override
+  String get itemDeactivateTitle => 'Deactivate item';
+
+  @override
+  String itemDeactivateConfirm(String name) {
+    return 'Deactivate \"$name\"? This will hide it from new sales but keep historical data.';
+  }
+
+  @override
+  String get itemDeactivateButton => 'Deactivate';
+
+  @override
+  String get itemErrorNameEmpty => 'Name cannot be empty.';
+
+  @override
+  String get itemErrorNameTooLong => 'Name is too long (max 100 characters).';
+
+  @override
+  String get itemErrorCategoryNotSelected => 'Please select a category.';
+
+  @override
+  String get itemErrorUnitEmpty => 'Unit of measure cannot be empty.';
+
+  @override
+  String get itemErrorPriceInvalid => 'Please enter a valid price.';
+
+  @override
+  String get itemErrorPriceNegative => 'Price cannot be negative.';
+
+  @override
+  String get itemErrorThresholdInvalid => 'Please enter a valid threshold.';
+
+  @override
+  String get itemsNavLabel => 'Items';
 }

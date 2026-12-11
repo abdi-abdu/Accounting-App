@@ -27,6 +27,9 @@ class AppLocalizationsOm extends AppLocalizations {
   String get signOutTooltip => 'Ba\'uu';
 
   @override
+  String get backButtonTooltip => 'Deebi\'uu';
+
+  @override
   String get setupVerifiedTitle => 'Qindaa\'inni Mirkanaa\'eera';
 
   @override
@@ -63,6 +66,12 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get languageOromo => 'Afaan Oromoo';
+
+  @override
+  String get currencySymbol => 'Birrii';
+
+  @override
+  String get currencyCode => 'ETB';
 
   @override
   String get signUpTitle => 'Akkaawuntii uumi';
@@ -139,8 +148,13 @@ class AppLocalizationsOm extends AppLocalizations {
   String get categoryDeactivateTitle => 'Kutaa dhaabi';
 
   @override
-  String categoryDeactivateConfirm(String name) {
+  String categoryDeactivateConfirm(Object name) {
     return '\"$name\" dhaabuu barbaaddaa? Meeshaaleen hin haqu\'aman.';
+  }
+
+  @override
+  String categoryDeactivateConfirmWithCount(String name, int count) {
+    return '\"$name\" dhaabuu barbaaddaa? Kutaan kun meeshaalee $count of danda\'aa qaba. Hin haqu\'aman.';
   }
 
   @override
@@ -158,5 +172,144 @@ class AppLocalizationsOm extends AppLocalizations {
   }
 
   @override
+  String get categoryShowInactive => 'Dhaabbatanii agarsiisi';
+
+  @override
+  String get categoryInactiveLabel => 'Dhaabbate';
+
+  @override
+  String get categoryReactivateTitle => 'Kutaa deebi\'ee ka\'umsi';
+
+  @override
+  String categoryReactivateConflict(String name, String existingName) {
+    return '\"$name\" deebi\'ee ka\'umsuu hin danda\'amu: kutaan \"$existingName\" jedhu duraan danda\'aa dha.';
+  }
+
+  @override
   String get categoriesNavLabel => 'Kutaalee';
+
+  @override
+  String get itemsTitle => 'Meeshaalee';
+
+  @override
+  String get itemsEmpty =>
+      'Hanga ammaa meeshaaleen hin jiran. + tuqii itti dabaluu.';
+
+  @override
+  String get itemAddButton => 'Meeshaa dabaluu';
+
+  @override
+  String get itemAddTitle => 'Meeshaa haaraa';
+
+  @override
+  String get itemEditTitle => 'Meeshaa sirreessi';
+
+  @override
+  String get itemNameLabel => 'Maqaa meeshaa';
+
+  @override
+  String get itemNameHint => 'Fkn: Kooka-Koolaa 300ml';
+
+  @override
+  String get itemCategoryLabel => 'Kutaa';
+
+  @override
+  String get itemCategoryHint => 'Kutaa filadhu';
+
+  @override
+  String get itemNoCategoriesMessage => 'Kutaaleen hin jiran';
+
+  @override
+  String get itemNoCategoriesHint =>
+      'Maaloo meeshaalee dabaluun dura jalqaba kutaa uumi.';
+
+  @override
+  String get itemCategoriesLoadError => 'Kutaalee fe\'uun hin milkoofne.';
+
+  @override
+  String get itemCategoryInactiveLabel => '(dhaabbate)';
+
+  @override
+  String get itemCategoryInactiveCanMove =>
+      'Kutaan meeshaa kanaa dhaabbateera. Gara kutaa danda\'aa ta\'etti jijjiiruu dandeessa.';
+
+  @override
+  String get itemCreateCategoryButton => 'Kutaa uumi';
+
+  @override
+  String get itemUnitOfMeasureLabel => 'Safartuu';
+
+  @override
+  String get itemUnitOfMeasureHint => 'Fkn: muraa, kiloo, litira';
+
+  @override
+  String get itemUnitOtherOption => 'Kan biraa (dhuunfaa)';
+
+  @override
+  String get itemUnitCustomLabel => 'Safartuu dhuunfaa';
+
+  @override
+  String get itemUnitCustomHint => 'Safartuu dhuunfaa galchi';
+
+  @override
+  String itemSellingPriceLabel(String currency) {
+    return 'Gatii gurgurtaa ($currency)';
+  }
+
+  @override
+  String get itemSellingPriceHint => '0.00';
+
+  @override
+  String get itemReorderThresholdLabel => 'Daangaa irra deebi\'anii ajajuu';
+
+  @override
+  String get itemReorderThresholdHint => '0';
+
+  @override
+  String get itemBarcodeLabel => 'Baarkoodii (filannoo)';
+
+  @override
+  String get itemBarcodeHint => 'Baarkoodii galchi';
+
+  @override
+  String get itemSaveButton => 'Kuusi';
+
+  @override
+  String get itemCancelButton => 'Dhiisi';
+
+  @override
+  String get itemDeactivateTitle => 'Meeshaa dhaabi';
+
+  @override
+  String itemDeactivateConfirm(String name) {
+    return '\"$name\" dhaabuu barbaaddaa? Kun gurgurtaa haaraa irraa ni dhoksa garuu ragaa seenaa ni kuusa.';
+  }
+
+  @override
+  String get itemDeactivateButton => 'Dhaabi';
+
+  @override
+  String get itemErrorNameEmpty => 'Maqaan duwwaa ta\'uu hin danda\'u.';
+
+  @override
+  String get itemErrorNameTooLong => 'Maqaan dheeraadha (hamma 100 qubee).';
+
+  @override
+  String get itemErrorCategoryNotSelected => 'Maaloo kutaa filadhu.';
+
+  @override
+  String get itemErrorUnitEmpty => 'Safartuu duwwaa ta\'uu hin danda\'u.';
+
+  @override
+  String get itemErrorPriceInvalid => 'Maaloo gatii sirrii galchi.';
+
+  @override
+  String get itemErrorPriceNegative =>
+      'Gatiin neegatiivii ta\'uu hin danda\'u.';
+
+  @override
+  String get itemErrorThresholdInvalid => 'Maaloo daangaa sirrii galchi.';
+
+  @override
+  String get itemsNavLabel => 'Meeshaalee';
 }

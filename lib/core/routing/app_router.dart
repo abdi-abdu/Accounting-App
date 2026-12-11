@@ -1,7 +1,9 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/categories/presentation/screens/categories_screen.dart';
+import '../../features/items/presentation/screens/items_screen.dart';
 import '../../features/onboarding/presentation/screens/business_setup_screen.dart';
 import '../../features/onboarding/presentation/screens/login_screen.dart';
 import '../../features/onboarding/presentation/screens/signup_screen.dart';
@@ -20,13 +22,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/splash',
     routes: [
+      GoRoute(path: '/', redirect: (context, state) => '/home'),
       GoRoute(path: '/splash', builder: (context, state) => const SplashScreen()),
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       GoRoute(path: '/signup', builder: (context, state) => const SignUpScreen()),
       GoRoute(path: '/business-setup', builder: (context, state) => const BusinessSetupScreen()),
       GoRoute(path: '/home', builder: (context, state) => const PlaceholderHomeScreen()),
       GoRoute(path: '/categories', builder: (context, state) => const CategoriesScreen()),
+      GoRoute(path: '/items', builder: (context, state) => const ItemsScreen()),
     ],
+    errorBuilder: (context, state) => _ErrorScreen(error: state.error),
     redirect: (context, state) {
       final isLoggedIn = authState.valueOrNull?.session != null;
       final loc = state.matchedLocation;
@@ -57,3 +62,41 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     },
   );
 });
+
+
+/// Error screen shown when GoRouter cannot match a route.
+class _ErrorScreen extends StatelessWidget {
+  const _ErrorScreen({required this.error});
+
+  final Exception? error;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Page Not Found')),
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.error_outline, size: 48, color: Colors.red),
+            const SizedBox(height: 16),
+            const Text('Sorry, that page could not be found.'),
+            const SizedBox(height: 8),
+            if (error != null)
+              Text(
+                error.toString(),
+                style: Theme.of(context).textTheme.bodySmall,
+                textAlign: TextAlign.center,
+              ),
+            const SizedBox(height: 24),
+            FilledButton.icon(
+              onPressed: () => context.go('/home'),
+              icon: const Icon(Icons.home),
+              label: const Text('Home'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -136,6 +136,12 @@ abstract class AppLocalizations {
   /// **'Sign out'**
   String get signOutTooltip;
 
+  /// No description provided for @backButtonTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get backButtonTooltip;
+
   /// No description provided for @setupVerifiedTitle.
   ///
   /// In en, this message translates to:
@@ -195,6 +201,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Afaan Oromoo'**
   String get languageOromo;
+
+  /// No description provided for @currencySymbol.
+  ///
+  /// In en, this message translates to:
+  /// **'Birr'**
+  String get currencySymbol;
+
+  /// No description provided for @currencyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'ETB'**
+  String get currencyCode;
 
   /// No description provided for @signUpTitle.
   ///
@@ -338,7 +356,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Deactivate \"{name}\"? Items in this category will not be deleted.'**
-  String categoryDeactivateConfirm(String name);
+  String categoryDeactivateConfirm(Object name);
+
+  /// No description provided for @categoryDeactivateConfirmWithCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate \"{name}\"? This category contains {count} active item(s). They will not be deleted.'**
+  String categoryDeactivateConfirmWithCount(String name, int count);
 
   /// No description provided for @categoryDeactivateButton.
   ///
@@ -364,11 +388,269 @@ abstract class AppLocalizations {
   /// **'A category named \"{name}\" already exists.'**
   String categoryErrorDuplicate(String name);
 
+  /// No description provided for @categoryShowInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Show inactive'**
+  String get categoryShowInactive;
+
+  /// No description provided for @categoryInactiveLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get categoryInactiveLabel;
+
+  /// No description provided for @categoryReactivateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactivate category'**
+  String get categoryReactivateTitle;
+
+  /// No description provided for @categoryReactivateConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot reactivate \"{name}\": a category named \"{existingName}\" is already active.'**
+  String categoryReactivateConflict(String name, String existingName);
+
   /// No description provided for @categoriesNavLabel.
   ///
   /// In en, this message translates to:
   /// **'Categories'**
   String get categoriesNavLabel;
+
+  /// No description provided for @itemsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get itemsTitle;
+
+  /// No description provided for @itemsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No items yet. Tap + to add one.'**
+  String get itemsEmpty;
+
+  /// No description provided for @itemAddButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add item'**
+  String get itemAddButton;
+
+  /// No description provided for @itemAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New item'**
+  String get itemAddTitle;
+
+  /// No description provided for @itemEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit item'**
+  String get itemEditTitle;
+
+  /// No description provided for @itemNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Item name'**
+  String get itemNameLabel;
+
+  /// No description provided for @itemNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Coca-Cola 300ml'**
+  String get itemNameHint;
+
+  /// No description provided for @itemCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get itemCategoryLabel;
+
+  /// No description provided for @itemCategoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a category'**
+  String get itemCategoryHint;
+
+  /// No description provided for @itemNoCategoriesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No categories available'**
+  String get itemNoCategoriesMessage;
+
+  /// No description provided for @itemNoCategoriesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Please create a category first before adding items.'**
+  String get itemNoCategoriesHint;
+
+  /// No description provided for @itemCategoriesLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load categories.'**
+  String get itemCategoriesLoadError;
+
+  /// No description provided for @itemCategoryInactiveLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'(inactive)'**
+  String get itemCategoryInactiveLabel;
+
+  /// No description provided for @itemCategoryInactiveCanMove.
+  ///
+  /// In en, this message translates to:
+  /// **'This item\'s category is inactive. You can move it to an active category.'**
+  String get itemCategoryInactiveCanMove;
+
+  /// No description provided for @itemCreateCategoryButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create category'**
+  String get itemCreateCategoryButton;
+
+  /// No description provided for @itemUnitOfMeasureLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit of measure'**
+  String get itemUnitOfMeasureLabel;
+
+  /// No description provided for @itemUnitOfMeasureHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. piece, kg, liter'**
+  String get itemUnitOfMeasureHint;
+
+  /// No description provided for @itemUnitOtherOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Other (custom)'**
+  String get itemUnitOtherOption;
+
+  /// No description provided for @itemUnitCustomLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom unit'**
+  String get itemUnitCustomLabel;
+
+  /// No description provided for @itemUnitCustomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter custom unit'**
+  String get itemUnitCustomHint;
+
+  /// No description provided for @itemSellingPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Selling price ({currency})'**
+  String itemSellingPriceLabel(String currency);
+
+  /// No description provided for @itemSellingPriceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'0.00'**
+  String get itemSellingPriceHint;
+
+  /// No description provided for @itemReorderThresholdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder threshold'**
+  String get itemReorderThresholdLabel;
+
+  /// No description provided for @itemReorderThresholdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'0'**
+  String get itemReorderThresholdHint;
+
+  /// No description provided for @itemBarcodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode (optional)'**
+  String get itemBarcodeLabel;
+
+  /// No description provided for @itemBarcodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter barcode'**
+  String get itemBarcodeHint;
+
+  /// No description provided for @itemSaveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get itemSaveButton;
+
+  /// No description provided for @itemCancelButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get itemCancelButton;
+
+  /// No description provided for @itemDeactivateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate item'**
+  String get itemDeactivateTitle;
+
+  /// No description provided for @itemDeactivateConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate \"{name}\"? This will hide it from new sales but keep historical data.'**
+  String itemDeactivateConfirm(String name);
+
+  /// No description provided for @itemDeactivateButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate'**
+  String get itemDeactivateButton;
+
+  /// No description provided for @itemErrorNameEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Name cannot be empty.'**
+  String get itemErrorNameEmpty;
+
+  /// No description provided for @itemErrorNameTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Name is too long (max 100 characters).'**
+  String get itemErrorNameTooLong;
+
+  /// No description provided for @itemErrorCategoryNotSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a category.'**
+  String get itemErrorCategoryNotSelected;
+
+  /// No description provided for @itemErrorUnitEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit of measure cannot be empty.'**
+  String get itemErrorUnitEmpty;
+
+  /// No description provided for @itemErrorPriceInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid price.'**
+  String get itemErrorPriceInvalid;
+
+  /// No description provided for @itemErrorPriceNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'Price cannot be negative.'**
+  String get itemErrorPriceNegative;
+
+  /// No description provided for @itemErrorThresholdInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid threshold.'**
+  String get itemErrorThresholdInvalid;
+
+  /// No description provided for @itemsNavLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get itemsNavLabel;
 }
 
 class _AppLocalizationsDelegate

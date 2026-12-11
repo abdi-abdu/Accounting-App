@@ -27,6 +27,9 @@ class AppLocalizationsAm extends AppLocalizations {
   String get signOutTooltip => 'ውጣ';
 
   @override
+  String get backButtonTooltip => 'ተመለስ';
+
+  @override
   String get setupVerifiedTitle => 'ማዋቀር ተረጋግጧል';
 
   @override
@@ -63,6 +66,12 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get languageOromo => 'አፋን ኦሮሞ';
+
+  @override
+  String get currencySymbol => 'ብር';
+
+  @override
+  String get currencyCode => 'ETB';
 
   @override
   String get signUpTitle => 'መለያ ይፍጠሩ';
@@ -138,8 +147,13 @@ class AppLocalizationsAm extends AppLocalizations {
   String get categoryDeactivateTitle => 'ምድቡን አቦዝን';
 
   @override
-  String categoryDeactivateConfirm(String name) {
+  String categoryDeactivateConfirm(Object name) {
     return '\"$name\" ን ማቦዘን ይፈልጋሉ? ዕቃዎቹ አይሰረዙም።';
+  }
+
+  @override
+  String categoryDeactivateConfirmWithCount(String name, int count) {
+    return '\"$name\" ን ማቦዘን ይፈልጋሉ? ይህ ምድብ $count ንቁ እቃዎችን ይዟል። አይሰረዙም።';
   }
 
   @override
@@ -157,5 +171,141 @@ class AppLocalizationsAm extends AppLocalizations {
   }
 
   @override
+  String get categoryShowInactive => 'የተቦዘኑ አሳይ';
+
+  @override
+  String get categoryInactiveLabel => 'የተቦዘነ';
+
+  @override
+  String get categoryReactivateTitle => 'ምድብን አንቀሳቅስ';
+
+  @override
+  String categoryReactivateConflict(String name, String existingName) {
+    return '\"$name\"ን ማንቀሳቀስ አይቻልም፦ \"$existingName\" የሚባል ምድብ አስቀድሞ ንቁ ነው።';
+  }
+
+  @override
   String get categoriesNavLabel => 'ምድቦች';
+
+  @override
+  String get itemsTitle => 'እቃዎች';
+
+  @override
+  String get itemsEmpty => 'እስካሁን እቃዎች የሉም። ለማከል + ይጫኑ።';
+
+  @override
+  String get itemAddButton => 'እቃ አክል';
+
+  @override
+  String get itemAddTitle => 'አዲስ እቃ';
+
+  @override
+  String get itemEditTitle => 'እቃ አርትዕ';
+
+  @override
+  String get itemNameLabel => 'የእቃ ስም';
+
+  @override
+  String get itemNameHint => 'ለምሳሌ፦ ኮካ-ኮላ 300ሚሊ';
+
+  @override
+  String get itemCategoryLabel => 'ምድብ';
+
+  @override
+  String get itemCategoryHint => 'ምድብ ይምረጡ';
+
+  @override
+  String get itemNoCategoriesMessage => 'ምንም ምድቦች የሉም';
+
+  @override
+  String get itemNoCategoriesHint => 'እባክዎ እቃዎችን ከመጨመር በፊት ቀድሞ ምድብ ይፍጠሩ።';
+
+  @override
+  String get itemCategoriesLoadError => 'ምድቦችን መጫን አልተሳካም።';
+
+  @override
+  String get itemCategoryInactiveLabel => '(የተቦዘነ)';
+
+  @override
+  String get itemCategoryInactiveCanMove =>
+      'የዚህ እቃ ምድብ የተቦዘነ ነው። ወደ ንቁ ምድብ ማዛወር ይችላሉ።';
+
+  @override
+  String get itemCreateCategoryButton => 'ምድብ ፍጠር';
+
+  @override
+  String get itemUnitOfMeasureLabel => 'የመለኪያ ክፍል';
+
+  @override
+  String get itemUnitOfMeasureHint => 'ለምሳሌ፦ ቁራጭ፣ ኪሎ፣ ሊትር';
+
+  @override
+  String get itemUnitOtherOption => 'ሌላ (ብጁ)';
+
+  @override
+  String get itemUnitCustomLabel => 'ብጁ መለኪያ';
+
+  @override
+  String get itemUnitCustomHint => 'ብጁ መለኪያ ያስገቡ';
+
+  @override
+  String itemSellingPriceLabel(String currency) {
+    return 'የሽያጭ ዋጋ ($currency)';
+  }
+
+  @override
+  String get itemSellingPriceHint => '0.00';
+
+  @override
+  String get itemReorderThresholdLabel => 'የድጋሚ ትዕዛዝ ወሰን';
+
+  @override
+  String get itemReorderThresholdHint => '0';
+
+  @override
+  String get itemBarcodeLabel => 'ባርኮድ (አማራጭ)';
+
+  @override
+  String get itemBarcodeHint => 'ባርኮድ ያስገቡ';
+
+  @override
+  String get itemSaveButton => 'አስቀምጥ';
+
+  @override
+  String get itemCancelButton => 'ሰርዝ';
+
+  @override
+  String get itemDeactivateTitle => 'እቃውን አቦዝን';
+
+  @override
+  String itemDeactivateConfirm(String name) {
+    return '\"$name\" ን ማቦዘን ይፈልጋሉ? ይህ ከአዳዲስ ሽያጮች ያድገዋል ነገር ግን የታሪክ መረጃን ያስቀምጣል።';
+  }
+
+  @override
+  String get itemDeactivateButton => 'አቦዝን';
+
+  @override
+  String get itemErrorNameEmpty => 'ስሙ ባዶ ሊሆን አይችልም።';
+
+  @override
+  String get itemErrorNameTooLong => 'ስሙ ረጅም ነው (ከፍተኛ 100 ፊደሎች)።';
+
+  @override
+  String get itemErrorCategoryNotSelected => 'እባክዎ ምድብ ይምረጡ።';
+
+  @override
+  String get itemErrorUnitEmpty => 'የመለኪያ ክፍል ባዶ ሊሆን አይችልም።';
+
+  @override
+  String get itemErrorPriceInvalid => 'እባክዎ ትክክለኛ ዋጋ ያስገቡ።';
+
+  @override
+  String get itemErrorPriceNegative => 'ዋጋ አሉታዊ ሊሆን አይችልም።';
+
+  @override
+  String get itemErrorThresholdInvalid => 'እባክዎ ትክክለኛ ወሰን ያስገቡ።';
+
+  @override
+  String get itemsNavLabel => 'እቃዎች';
 }

@@ -9,6 +9,7 @@
   "passwordLabel": "Password",
   "signInButton": "Sign in",
   "signOutTooltip": "Sign out",
+  "backButtonTooltip": "Back",
 
   "setupVerifiedTitle": "Setup verified",
   "signedInAs": "Signed in as {name}",
@@ -34,6 +35,9 @@
   "languageEnglish": "English",
   "languageAmharic": "\u12a0\u121b\u122d\u129b",
   "languageOromo": "Afaan Oromoo",
+
+  "currencySymbol": "Birr",
+  "currencyCode": "ETB",
   "signUpTitle": "Create your account",
   "signUpButton": "Sign up",
   "alreadyHaveAccount": "Already have an account? Sign in",
@@ -65,8 +69,12 @@
   "categoryCancelButton": "Cancel",
   "categoryDeactivateTitle": "Deactivate category",
   "categoryDeactivateConfirm": "Deactivate \"{name}\"? Items in this category will not be deleted.",
-  "@categoryDeactivateConfirm": {
-    "placeholders": { "name": { "type": "String" } }
+  "categoryDeactivateConfirmWithCount": "Deactivate \"{name}\"? This category contains {count} active item(s). They will not be deleted.",
+  "@categoryDeactivateConfirmWithCount": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "count": { "type": "int" }
+    }
   },
   "categoryDeactivateButton": "Deactivate",
   "categoryErrorEmpty": "Name cannot be empty.",
@@ -75,5 +83,61 @@
   "@categoryErrorDuplicate": {
     "placeholders": { "name": { "type": "String" } }
   },
-  "categoriesNavLabel": "Categories"
+  "categoryShowInactive": "Show inactive",
+  "categoryInactiveLabel": "Inactive",
+  "categoryReactivateTitle": "Reactivate category",
+  "categoryReactivateConflict": "Cannot reactivate \"{name}\": a category named \"{existingName}\" is already active.",
+  "@categoryReactivateConflict": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "existingName": { "type": "String" }
+    }
+  },
+  "categoriesNavLabel": "Categories",
+
+  "itemsTitle": "Items",
+  "itemsEmpty": "No items yet. Tap + to add one.",
+  "itemAddButton": "Add item",
+  "itemAddTitle": "New item",
+  "itemEditTitle": "Edit item",
+  "itemNameLabel": "Item name",
+  "itemNameHint": "e.g. Coca-Cola 300ml",
+  "itemCategoryLabel": "Category",
+  "itemCategoryHint": "Select a category",
+  "itemNoCategoriesMessage": "No categories available",
+  "itemNoCategoriesHint": "Please create a category first before adding items.",
+  "itemCategoriesLoadError": "Failed to load categories.",
+  "itemCategoryInactiveLabel": "(inactive)",
+  "itemCategoryInactiveCanMove": "This item's category is inactive. You can move it to an active category.",
+  "itemCreateCategoryButton": "Create category",
+  "itemUnitOfMeasureLabel": "Unit of measure",
+  "itemUnitOfMeasureHint": "e.g. piece, kg, liter",
+  "itemUnitOtherOption": "Other (custom)",
+  "itemUnitCustomLabel": "Custom unit",
+  "itemUnitCustomHint": "Enter custom unit",
+  "itemSellingPriceLabel": "Selling price ({currency})",
+  "@itemSellingPriceLabel": {
+    "placeholders": { "currency": { "type": "String" } }
+  },
+  "itemSellingPriceHint": "0.00",
+  "itemReorderThresholdLabel": "Reorder threshold",
+  "itemReorderThresholdHint": "0",
+  "itemBarcodeLabel": "Barcode (optional)",
+  "itemBarcodeHint": "Enter barcode",
+  "itemSaveButton": "Save",
+  "itemCancelButton": "Cancel",
+  "itemDeactivateTitle": "Deactivate item",
+  "itemDeactivateConfirm": "Deactivate \"{name}\"? This will hide it from new sales but keep historical data.",
+  "@itemDeactivateConfirm": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "itemDeactivateButton": "Deactivate",
+  "itemErrorNameEmpty": "Name cannot be empty.",
+  "itemErrorNameTooLong": "Name is too long (max 100 characters).",
+  "itemErrorCategoryNotSelected": "Please select a category.",
+  "itemErrorUnitEmpty": "Unit of measure cannot be empty.",
+  "itemErrorPriceInvalid": "Please enter a valid price.",
+  "itemErrorPriceNegative": "Price cannot be negative.",
+  "itemErrorThresholdInvalid": "Please enter a valid threshold.",
+  "itemsNavLabel": "Items"
 }

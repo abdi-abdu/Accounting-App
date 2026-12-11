@@ -150,4 +150,36 @@ void main() {
       expect(result, isA<CategoryNameValid>());
     });
   });
+
+  group('reactivation duplicate-name rule', () {
+    test('reactivating with name matching an ACTIVE category fails', () {
+      // Scenario: "Food" is inactive, "food" (different casing) is active
+      final result = validateCategoryName(
+        proposedName: 'Food',
+        existingActiveNames: ['food', 'Beverages'], // "food" is active
+      );
+      expect(result, isA<CategoryNameDuplicate>());
+      final dup = result as CategoryNameDuplicate;
+      expect(dup.existingName, 'food');
+    });
+
+    test('reactivating with no active conflict succeeds', () {
+      // Scenario: "Food" is inactive, no other active category with that name
+      final result = validateCategoryName(
+        proposedName: 'Food',
+        existingActiveNames: ['Beverages', 'Cleaning'], // Food not active
+      );
+      expect(result, isA<CategoryNameValid>());
+    });
+
+    test('reactivating when another inactive category has same name is allowed', () {
+      // Both "Food" categories are inactive; reactivating one doesn't
+      // conflict because existingActiveNames only includes ACTIVE ones.
+      final result = validateCategoryName(
+        proposedName: 'Food',
+        existingActiveNames: [], // No active categories with this name
+      );
+      expect(result, isA<CategoryNameValid>());
+    });
+  });
 }

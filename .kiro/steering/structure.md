@@ -117,3 +117,10 @@ Every database change (tables, RLS policies, functions, triggers, grants) is a *
 
 ### Convention 7 — Git is the developer's responsibility
 Never run `git commit` or `git push`. The developer reviews the diff and commits manually.
+
+### Convention 8 — Money type for all monetary values
+Every monetary value in the app uses the `Money` type (from `lib/shared_models/money.dart`), never `double` or `num`. Money stores amounts as integer santim (1 Birr = 100 santim) to ensure exact arithmetic. Conversion happens only at two boundaries:
+- **UI boundary**: `Money.parse(userInput)` for form input, `.toDisplayString()` for display (always 2 decimals).
+- **Supabase boundary**: `.toSupabaseString()` when writing to the database, `Money.fromSupabaseNumeric(json['field'])` when reading.
+
+Drift tables store monetary values as `IntColumn` (santim). Never use floating-point columns for money.
