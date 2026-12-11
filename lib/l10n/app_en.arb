@@ -135,6 +135,7 @@
   "itemErrorNameEmpty": "Name cannot be empty.",
   "itemErrorNameTooLong": "Name is too long (max 100 characters).",
   "itemErrorCategoryNotSelected": "Please select a category.",
+  "itemErrorCategoryMustBeActive": "Please select an active category.",
   "itemErrorUnitEmpty": "Unit of measure cannot be empty.",
   "itemErrorPriceInvalid": "Please enter a valid price.",
   "itemErrorPriceNegative": "Price cannot be negative.",

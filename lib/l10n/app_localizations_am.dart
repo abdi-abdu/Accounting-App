@@ -295,6 +295,9 @@ class AppLocalizationsAm extends AppLocalizations {
   String get itemErrorCategoryNotSelected => 'እባክዎ ምድብ ይምረጡ።';
 
   @override
+  String get itemErrorCategoryMustBeActive => 'እባክዎ ንቁ ምድብ ይምረጡ።';
+
+  @override
   String get itemErrorUnitEmpty => 'የመለኪያ ክፍል ባዶ ሊሆን አይችልም።';
 
   @override

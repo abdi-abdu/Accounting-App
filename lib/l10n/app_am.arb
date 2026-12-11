@@ -93,6 +93,7 @@
   "itemErrorNameEmpty": "ስሙ ባዶ ሊሆን አይችልም።",
   "itemErrorNameTooLong": "ስሙ ረጅም ነው (ከፍተኛ 100 ፊደሎች)።",
   "itemErrorCategoryNotSelected": "እባክዎ ምድብ ይምረጡ።",
+  "itemErrorCategoryMustBeActive": "እባክዎ ንቁ ምድብ ይምረጡ።",
   "itemErrorUnitEmpty": "የመለኪያ ክፍል ባዶ ሊሆን አይችልም።",
   "itemErrorPriceInvalid": "እባክዎ ትክክለኛ ዋጋ ያስገቡ።",
   "itemErrorPriceNegative": "ዋጋ አሉታዊ ሊሆን አይችልም።",

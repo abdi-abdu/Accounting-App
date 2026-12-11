@@ -1,15 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/auth/session_state.dart';
+import '../../../categories/data/category_repository.dart';
 import '../../data/item_repository.dart';
 import '../../domain/item.dart';
 import 'item_form_state.dart';
 
 /// Controller for the item form (create or edit).
 class ItemFormController extends StateNotifier<ItemFormState> {
-  ItemFormController(this._repository, this._ref) : super(const ItemFormState());
+  ItemFormController(this._repository, this._categoryRepository, this._ref)
+      : super(const ItemFormState());
 
   final ItemRepository _repository;
+  final CategoryRepository _categoryRepository;
   final Ref _ref;
 
   void setName(String value) {
@@ -38,6 +41,7 @@ class ItemFormController extends StateNotifier<ItemFormState> {
       id: item.id,
       name: item.name,
       categoryId: item.categoryId,
+      originalCategoryId: item.categoryId, // Track original for validation
       unitOfMeasure: item.unitOfMeasure,
       sellingPriceText: item.sellingPrice.toDisplayString(),
       reorderThresholdText: item.reorderThreshold.toString(),
@@ -49,7 +53,25 @@ class ItemFormController extends StateNotifier<ItemFormState> {
     final profile = _ref.read(currentProfileProvider).valueOrNull;
     if (profile?.businessId == null) return false;
 
-    final validationResult = ItemFormValidator.validate(state, l10n);
+    // Fetch the selected category to check if it's active
+    final selectedCategory = await _categoryRepository.getCategoryById(
+      state.categoryId,
+      profile!.businessId!,
+    );
+
+    if (selectedCategory == null) {
+      // Category doesn't exist - shouldn't happen in normal flow
+      state = state.copyWith(
+        categoryError: l10n('itemErrorCategoryNotSelected'),
+      );
+      return false;
+    }
+
+    final validationResult = ItemFormValidator.validate(
+      state,
+      l10n,
+      selectedCategoryIsActive: selectedCategory.isActive,
+    );
 
     switch (validationResult) {
       case ItemFormInvalid(:final errors):
@@ -66,7 +88,7 @@ class ItemFormController extends StateNotifier<ItemFormState> {
         if (state.id == null) {
           // Create
           await _repository.createItem(
-            businessId: profile!.businessId!,
+            businessId: profile.businessId!,
             categoryId: categoryId,
             name: name,
             unitOfMeasure: unitOfMeasure,
@@ -77,7 +99,7 @@ class ItemFormController extends StateNotifier<ItemFormState> {
           // Update
           await _repository.updateItem(
             id: state.id!,
-            businessId: profile!.businessId!,
+            businessId: profile.businessId!,
             categoryId: categoryId,
             name: name,
             unitOfMeasure: unitOfMeasure,
@@ -92,5 +114,9 @@ class ItemFormController extends StateNotifier<ItemFormState> {
 
 final itemFormControllerProvider =
     StateNotifierProvider.autoDispose<ItemFormController, ItemFormState>((ref) {
-  return ItemFormController(ref.watch(itemRepositoryProvider), ref);
+  return ItemFormController(
+    ref.watch(itemRepositoryProvider),
+    ref.watch(categoryRepositoryProvider),
+    ref,
+  );
 });

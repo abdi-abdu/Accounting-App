@@ -96,6 +96,7 @@
   "itemErrorNameEmpty": "Maqaan duwwaa ta'uu hin danda'u.",
   "itemErrorNameTooLong": "Maqaan dheeraadha (hamma 100 qubee).",
   "itemErrorCategoryNotSelected": "Maaloo kutaa filadhu.",
+  "itemErrorCategoryMustBeActive": "Maaloo kutaa danda'aa filadhu.",
   "itemErrorUnitEmpty": "Safartuu duwwaa ta'uu hin danda'u.",
   "itemErrorPriceInvalid": "Maaloo gatii sirrii galchi.",
   "itemErrorPriceNegative": "Gatiin neegatiivii ta'uu hin danda'u.",

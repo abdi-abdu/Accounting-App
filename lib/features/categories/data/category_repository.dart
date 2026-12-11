@@ -65,6 +65,15 @@ class CategoryRepository {
     return result.read<int>('cnt');
   }
 
+  /// Fetches a single category by ID (local only).
+  Future<Category?> getCategoryById(String id, String businessId) async {
+    final row = await (_db.select(_db.categoryRows)
+          ..where((tbl) =>
+              tbl.id.equals(id) & tbl.businessId.equals(businessId)))
+        .getSingleOrNull();
+    return row == null ? null : _toEntity(row);
+  }
+
   // ---------------------------------------------------------------------------
   // Writes
   // ---------------------------------------------------------------------------

@@ -298,6 +298,9 @@ class AppLocalizationsOm extends AppLocalizations {
   String get itemErrorCategoryNotSelected => 'Maaloo kutaa filadhu.';
 
   @override
+  String get itemErrorCategoryMustBeActive => 'Maaloo kutaa danda\'aa filadhu.';
+
+  @override
   String get itemErrorUnitEmpty => 'Safartuu duwwaa ta\'uu hin danda\'u.';
 
   @override

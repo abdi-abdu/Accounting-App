@@ -348,6 +348,8 @@ class _ItemFormDialogState extends ConsumerState<ItemFormDialog> {
           return l10n.itemErrorNameTooLong;
         case 'itemErrorCategoryNotSelected':
           return l10n.itemErrorCategoryNotSelected;
+        case 'itemErrorCategoryMustBeActive':
+          return l10n.itemErrorCategoryMustBeActive;
         case 'itemErrorUnitEmpty':
           return l10n.itemErrorUnitEmpty;
         case 'itemErrorPriceInvalid':

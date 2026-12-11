@@ -1,4 +1,5 @@
 import '../../../../shared_models/money.dart';
+import '../../domain/item_rules.dart';
 
 /// Form state for creating/editing an item (UC-05.1, UC-05.2).
 class ItemFormState {
@@ -6,6 +7,7 @@ class ItemFormState {
     this.id,
     this.name = '',
     this.categoryId = '',
+    this.originalCategoryId, // The category when editing started (for unchanged check)
     this.unitOfMeasure = '',
     this.sellingPriceText = '',
     this.reorderThresholdText = '',
@@ -19,6 +21,7 @@ class ItemFormState {
   final String? id; // null = create mode, non-null = edit mode
   final String name;
   final String categoryId;
+  final String? originalCategoryId; // Tracks the item's original category for edit mode
   final String unitOfMeasure;
   final String sellingPriceText; // User input as string (e.g. "12.50")
   final String reorderThresholdText; // User input as string (e.g. "5")
@@ -40,6 +43,7 @@ class ItemFormState {
     String? id,
     String? name,
     String? categoryId,
+    String? originalCategoryId,
     String? unitOfMeasure,
     String? sellingPriceText,
     String? reorderThresholdText,
@@ -53,6 +57,7 @@ class ItemFormState {
       id: id ?? this.id,
       name: name ?? this.name,
       categoryId: categoryId ?? this.categoryId,
+      originalCategoryId: originalCategoryId ?? this.originalCategoryId,
       unitOfMeasure: unitOfMeasure ?? this.unitOfMeasure,
       sellingPriceText: sellingPriceText ?? this.sellingPriceText,
       reorderThresholdText: reorderThresholdText ?? this.reorderThresholdText,
@@ -93,8 +98,9 @@ class ItemFormInvalid extends ItemFormValidationResult {
 class ItemFormValidator {
   static ItemFormValidationResult validate(
     ItemFormState state,
-    String Function(String) l10n,
-  ) {
+    String Function(String) l10n, {
+    required bool selectedCategoryIsActive,
+  }) {
     String? nameError;
     String? categoryError;
     String? unitError;
@@ -108,9 +114,25 @@ class ItemFormValidator {
       nameError = l10n('itemErrorNameTooLong');
     }
 
-    // Category: must be selected
+    // Category: must be selected AND follow active/inactive rules
     if (state.categoryId.isEmpty) {
       categoryError = l10n('itemErrorCategoryNotSelected');
+    } else {
+      // Call validateItemCategory from domain layer
+      final categoryValidation = validateItemCategory(
+        isNewItem: state.id == null,
+        currentCategoryId: state.originalCategoryId,
+        selectedCategoryId: state.categoryId,
+        selectedCategoryIsActive: selectedCategoryIsActive,
+      );
+      
+      switch (categoryValidation) {
+        case ItemCategoryValid():
+          // OK
+          break;
+        case ItemCategoryMustBeActive():
+          categoryError = l10n('itemErrorCategoryMustBeActive');
+      }
     }
 
     // Unit: not empty

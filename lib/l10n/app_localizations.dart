@@ -622,6 +622,12 @@ abstract class AppLocalizations {
   /// **'Please select a category.'**
   String get itemErrorCategoryNotSelected;
 
+  /// No description provided for @itemErrorCategoryMustBeActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select an active category.'**
+  String get itemErrorCategoryMustBeActive;
+
   /// No description provided for @itemErrorUnitEmpty.
   ///
   /// In en, this message translates to:

@@ -296,6 +296,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get itemErrorCategoryNotSelected => 'Please select a category.';
 
   @override
+  String get itemErrorCategoryMustBeActive =>
+      'Please select an active category.';
+
+  @override
   String get itemErrorUnitEmpty => 'Unit of measure cannot be empty.';
 
   @override

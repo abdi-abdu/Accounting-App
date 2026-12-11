@@ -25,6 +25,54 @@ final class ItemNameDuplicate extends ItemNameValidationResult {
   final String existingName;
 }
 
+/// Result of item category validation.
+sealed class ItemCategoryValidationResult {
+  const ItemCategoryValidationResult();
+}
+
+final class ItemCategoryValid extends ItemCategoryValidationResult {
+  const ItemCategoryValid();
+}
+
+final class ItemCategoryMustBeActive extends ItemCategoryValidationResult {
+  const ItemCategoryMustBeActive();
+}
+
+/// Validates category selection for an item.
+///
+/// Rules:
+/// - A NEW item requires an active category
+/// - An EXISTING item may keep its unchanged category even if inactive
+/// - Changing to a different category requires the new one to be active
+///
+/// [isNewItem]: true if creating a new item, false if editing existing.
+/// [currentCategoryId]: The item's current category (null for new items).
+/// [selectedCategoryId]: The category the user has selected.
+/// [selectedCategoryIsActive]: Whether the selected category is active.
+ItemCategoryValidationResult validateItemCategory({
+  required bool isNewItem,
+  required String? currentCategoryId,
+  required String selectedCategoryId,
+  required bool selectedCategoryIsActive,
+}) {
+  // Rule 1: New items need an active category
+  if (isNewItem && !selectedCategoryIsActive) {
+    return const ItemCategoryMustBeActive();
+  }
+
+  // Rule 2: Existing item keeping unchanged category (even if inactive)
+  if (!isNewItem && currentCategoryId == selectedCategoryId) {
+    return const ItemCategoryValid();
+  }
+
+  // Rule 3: Changing to a different category requires it to be active
+  if (!isNewItem && currentCategoryId != selectedCategoryId && !selectedCategoryIsActive) {
+    return const ItemCategoryMustBeActive();
+  }
+
+  return const ItemCategoryValid();
+}
+
 /// Validates an item name against business rules.
 ///
 /// Rules (Module 3 §2.5):
