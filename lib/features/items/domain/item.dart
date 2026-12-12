@@ -1,4 +1,5 @@
 import '../../../shared_models/money.dart';
+import '../../../shared_models/quantity.dart';
 
 /// Plain entity for an inventory item (UC-05).
 ///
@@ -24,7 +25,7 @@ class Item {
   final String name;
   final String unitOfMeasure;
   final Money sellingPrice;
-  final double reorderThreshold;
+  final Quantity reorderThreshold;
   final String? barcode;
   final String? imageUrl;
   final bool isActive;
@@ -36,7 +37,7 @@ class Item {
     String? name,
     String? unitOfMeasure,
     Money? sellingPrice,
-    double? reorderThreshold,
+    Quantity? reorderThreshold,
     String? barcode,
     String? imageUrl,
     bool? isActive,

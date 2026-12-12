@@ -538,6 +538,78 @@ abstract class AppLocalizations {
   /// **'Enter custom unit'**
   String get itemUnitCustomHint;
 
+  /// No description provided for @itemUnitPiece.
+  ///
+  /// In en, this message translates to:
+  /// **'Piece'**
+  String get itemUnitPiece;
+
+  /// No description provided for @itemUnitKg.
+  ///
+  /// In en, this message translates to:
+  /// **'Kilogram'**
+  String get itemUnitKg;
+
+  /// No description provided for @itemUnitGram.
+  ///
+  /// In en, this message translates to:
+  /// **'Gram'**
+  String get itemUnitGram;
+
+  /// No description provided for @itemUnitLiter.
+  ///
+  /// In en, this message translates to:
+  /// **'Liter'**
+  String get itemUnitLiter;
+
+  /// No description provided for @itemUnitMl.
+  ///
+  /// In en, this message translates to:
+  /// **'Milliliter'**
+  String get itemUnitMl;
+
+  /// No description provided for @itemUnitMeter.
+  ///
+  /// In en, this message translates to:
+  /// **'Meter'**
+  String get itemUnitMeter;
+
+  /// No description provided for @itemUnitCm.
+  ///
+  /// In en, this message translates to:
+  /// **'Centimeter'**
+  String get itemUnitCm;
+
+  /// No description provided for @itemUnitBox.
+  ///
+  /// In en, this message translates to:
+  /// **'Box'**
+  String get itemUnitBox;
+
+  /// No description provided for @itemUnitPack.
+  ///
+  /// In en, this message translates to:
+  /// **'Pack'**
+  String get itemUnitPack;
+
+  /// No description provided for @itemUnitBag.
+  ///
+  /// In en, this message translates to:
+  /// **'Bag'**
+  String get itemUnitBag;
+
+  /// No description provided for @itemUnitBottle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottle'**
+  String get itemUnitBottle;
+
+  /// No description provided for @itemUnitDozen.
+  ///
+  /// In en, this message translates to:
+  /// **'Dozen'**
+  String get itemUnitDozen;
+
   /// No description provided for @itemSellingPriceLabel.
   ///
   /// In en, this message translates to:
@@ -651,6 +723,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please enter a valid threshold.'**
   String get itemErrorThresholdInvalid;
+
+  /// No description provided for @itemErrorThresholdNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'Threshold cannot be negative.'**
+  String get itemErrorThresholdNegative;
+
+  /// No description provided for @itemErrorThresholdFractional.
+  ///
+  /// In en, this message translates to:
+  /// **'This unit does not allow fractional quantities. Please enter a whole number.'**
+  String get itemErrorThresholdFractional;
 
   /// No description provided for @itemsNavLabel.
   ///

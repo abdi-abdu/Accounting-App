@@ -3,6 +3,9 @@
 /// No Flutter or Drift imports — pure Dart business logic only.
 library;
 
+import '../../../shared_models/quantity.dart';
+import 'units_of_measure.dart';
+
 /// Result of item name validation. Pattern-match on this, never catch exceptions.
 sealed class ItemNameValidationResult {
   const ItemNameValidationResult();
@@ -36,6 +39,23 @@ final class ItemCategoryValid extends ItemCategoryValidationResult {
 
 final class ItemCategoryMustBeActive extends ItemCategoryValidationResult {
   const ItemCategoryMustBeActive();
+}
+
+/// Result of item reorder threshold validation.
+sealed class ItemThresholdValidationResult {
+  const ItemThresholdValidationResult();
+}
+
+final class ItemThresholdValid extends ItemThresholdValidationResult {
+  const ItemThresholdValid();
+}
+
+final class ItemThresholdNegative extends ItemThresholdValidationResult {
+  const ItemThresholdNegative();
+}
+
+final class ItemThresholdFractionalForCountableUnit extends ItemThresholdValidationResult {
+  const ItemThresholdFractionalForCountableUnit();
 }
 
 /// Validates category selection for an item.
@@ -101,4 +121,30 @@ ItemNameValidationResult validateItemName({
   }
 
   return const ItemNameValid();
+}
+
+/// Validates an item reorder threshold against business rules.
+///
+/// Rules:
+/// - Threshold must be zero or positive
+/// - For countable units (piece, box, pack, bottle, dozen), threshold must be whole
+/// - For measurable units and custom units, fractional thresholds are allowed
+///
+/// [threshold]: The reorder threshold quantity to validate.
+/// [unit]: The item's unit of measure.
+ItemThresholdValidationResult validateItemThreshold({
+  required Quantity threshold,
+  required String unit,
+}) {
+  // Rule 1: Must be zero or positive
+  if (threshold.isNegative) {
+    return const ItemThresholdNegative();
+  }
+
+  // Rule 2: Check if fractional quantity is allowed for this unit
+  if (!quantityAllowedForUnit(threshold, unit)) {
+    return const ItemThresholdFractionalForCountableUnit();
+  }
+
+  return const ItemThresholdValid();
 }

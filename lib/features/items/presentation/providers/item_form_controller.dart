@@ -44,7 +44,7 @@ class ItemFormController extends StateNotifier<ItemFormState> {
       originalCategoryId: item.categoryId, // Track original for validation
       unitOfMeasure: item.unitOfMeasure,
       sellingPriceText: item.sellingPrice.toDisplayString(),
-      reorderThresholdText: item.reorderThreshold.toString(),
+      reorderThresholdText: item.reorderThreshold.toDisplayString(),
     );
   }
 

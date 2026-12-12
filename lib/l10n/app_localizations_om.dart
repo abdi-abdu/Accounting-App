@@ -252,6 +252,42 @@ class AppLocalizationsOm extends AppLocalizations {
   String get itemUnitCustomHint => 'Safartuu dhuunfaa galchi';
 
   @override
+  String get itemUnitPiece => 'Muraa';
+
+  @override
+  String get itemUnitKg => 'Kiiloogiramii';
+
+  @override
+  String get itemUnitGram => 'Giramii';
+
+  @override
+  String get itemUnitLiter => 'Liitira';
+
+  @override
+  String get itemUnitMl => 'Miililiitira';
+
+  @override
+  String get itemUnitMeter => 'Meetira';
+
+  @override
+  String get itemUnitCm => 'Seentiimitira';
+
+  @override
+  String get itemUnitBox => 'Saanduqa';
+
+  @override
+  String get itemUnitPack => 'Paakeeta';
+
+  @override
+  String get itemUnitBag => 'Korojoo';
+
+  @override
+  String get itemUnitBottle => 'Qaruuraa';
+
+  @override
+  String get itemUnitDozen => 'Kudha lama';
+
+  @override
   String itemSellingPriceLabel(String currency) {
     return 'Gatii gurgurtaa ($currency)';
   }
@@ -312,6 +348,14 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get itemErrorThresholdInvalid => 'Maaloo daangaa sirrii galchi.';
+
+  @override
+  String get itemErrorThresholdNegative =>
+      'Daangaan neegatiivii ta\'uu hin danda\'u.';
+
+  @override
+  String get itemErrorThresholdFractional =>
+      'Safartuu kun hamma caccabaa hin hayyamu. Maaloo lakkoofsa guutuu galchi.';
 
   @override
   String get itemsNavLabel => 'Meeshaalee';

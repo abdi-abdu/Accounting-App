@@ -1,4 +1,5 @@
 import '../../../../shared_models/money.dart';
+import '../../../../shared_models/quantity.dart';
 import '../../domain/item_rules.dart';
 
 /// Form state for creating/editing an item (UC-05.1, UC-05.2).
@@ -86,7 +87,7 @@ class ItemFormValid extends ItemFormValidationResult {
   final String categoryId;
   final String unitOfMeasure;
   final Money sellingPrice;
-  final double reorderThreshold;
+  final Quantity reorderThreshold;
 }
 
 class ItemFormInvalid extends ItemFormValidationResult {
@@ -157,16 +158,39 @@ class ItemFormValidator {
         priceError = l10n('itemErrorPriceInvalid');
     }
 
-    // Threshold: must be a valid non-negative double
-    double? threshold;
+    // Threshold: must parse successfully, be non-negative, and be allowed for the unit
+    Quantity? threshold;
     final thresholdTrimmed = state.reorderThresholdText.trim();
     if (thresholdTrimmed.isNotEmpty) {
-      threshold = double.tryParse(thresholdTrimmed);
-      if (threshold == null || threshold < 0) {
-        thresholdError = l10n('itemErrorThresholdInvalid');
+      final quantityParseResult = Quantity.parse(thresholdTrimmed);
+      switch (quantityParseResult) {
+        case QuantityParseSuccess(:final value):
+          threshold = value;
+          
+          // Validate against domain rules
+          final thresholdValidation = validateItemThreshold(
+            threshold: value,
+            unit: state.unitOfMeasure.trim(),
+          );
+          
+          switch (thresholdValidation) {
+            case ItemThresholdValid():
+              // OK
+              break;
+            case ItemThresholdNegative():
+              thresholdError = l10n('itemErrorThresholdNegative');
+            case ItemThresholdFractionalForCountableUnit():
+              thresholdError = l10n('itemErrorThresholdFractional');
+          }
+        case QuantityParseEmpty():
+          threshold = Quantity.zero;
+        case QuantityParseInvalidFormat():
+        case QuantityParseTooManyDecimals():
+        case QuantityParseNegative():
+          thresholdError = l10n('itemErrorThresholdInvalid');
       }
     } else {
-      threshold = 0.0;
+      threshold = Quantity.zero;
     }
 
     if (nameError != null ||

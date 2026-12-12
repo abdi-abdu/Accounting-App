@@ -115,6 +115,18 @@
   "itemUnitOtherOption": "Other (custom)",
   "itemUnitCustomLabel": "Custom unit",
   "itemUnitCustomHint": "Enter custom unit",
+  "itemUnitPiece": "Piece",
+  "itemUnitKg": "Kilogram",
+  "itemUnitGram": "Gram",
+  "itemUnitLiter": "Liter",
+  "itemUnitMl": "Milliliter",
+  "itemUnitMeter": "Meter",
+  "itemUnitCm": "Centimeter",
+  "itemUnitBox": "Box",
+  "itemUnitPack": "Pack",
+  "itemUnitBag": "Bag",
+  "itemUnitBottle": "Bottle",
+  "itemUnitDozen": "Dozen",
   "itemSellingPriceLabel": "Selling price ({currency})",
   "@itemSellingPriceLabel": {
     "placeholders": { "currency": { "type": "String" } }
@@ -140,5 +152,7 @@
   "itemErrorPriceInvalid": "Please enter a valid price.",
   "itemErrorPriceNegative": "Price cannot be negative.",
   "itemErrorThresholdInvalid": "Please enter a valid threshold.",
+  "itemErrorThresholdNegative": "Threshold cannot be negative.",
+  "itemErrorThresholdFractional": "This unit does not allow fractional quantities. Please enter a whole number.",
   "itemsNavLabel": "Items"
 }

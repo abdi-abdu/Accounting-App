@@ -131,3 +131,18 @@ Every quantity value in the app uses the `Quantity` type (from `lib/shared_model
 - **Supabase boundary**: `.toSupabaseString()` when writing to the database (always 3 decimals), `Quantity.fromSupabaseNumeric(json['field'])` when reading.
 
 Drift tables store quantities as `IntColumn` (milli-units). Never use floating-point columns for quantities.
+
+---
+
+## Working Rules
+
+### Final Reports
+Final reports must paste the verbatim last lines of `flutter analyze` and `flutter test`.
+
+**Analyzer errors must be listed first** and never described as "info" or "style" issues. An "error" in analyzer output is a compilation error that prevents the code from running.
+
+A step may not be called "deferred" or "impossible" without:
+1. A concrete technical reason explaining the specific limitation
+2. A proposed alternative approach or workaround
+
+If a task involves database migrations or complex refactoring, verify the changes work by running the full test suite and analyzer before reporting completion.

@@ -358,6 +358,10 @@ class _ItemFormDialogState extends ConsumerState<ItemFormDialog> {
           return l10n.itemErrorPriceNegative;
         case 'itemErrorThresholdInvalid':
           return l10n.itemErrorThresholdInvalid;
+        case 'itemErrorThresholdNegative':
+          return l10n.itemErrorThresholdNegative;
+        case 'itemErrorThresholdFractional':
+          return l10n.itemErrorThresholdFractional;
         default:
           return '';
       }

@@ -29,8 +29,9 @@ class ItemRows extends Table {
   /// Never double or num — always Money.fromSantim (Convention 8).
   IntColumn get sellingPriceSantim => integer()();
 
-  /// For low-stock alerts (FR-10.1). Real, not integer, so fractional units work.
-  RealColumn get reorderThreshold => real().withDefault(const Constant(0.0))();
+  /// For low-stock alerts (FR-10.1). Stored as integer milli-units (thousandths).
+  /// Never double or num — always Quantity.fromMilli (Convention 9).
+  IntColumn get reorderThresholdMilli => integer().withDefault(const Constant(0))();
 
   /// Reserved field — not exposed in the UI for UC-05 (Phase 2).
   TextColumn get barcode => text().nullable()();

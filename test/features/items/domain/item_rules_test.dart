@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:accountant_app/features/items/domain/item_rules.dart';
+import 'package:accountant_app/shared_models/quantity.dart';
 
 void main() {
   group('validateItemName', () {
@@ -95,6 +96,104 @@ void main() {
         excludeId: 'item-123',
       );
       expect(result, isA<ItemNameValid>());
+    });
+  });
+
+  group('validateItemThreshold', () {
+    test('2.5 kg is accepted', () {
+      final result = validateItemThreshold(
+        threshold: Quantity.fromMilli(2500), // 2.5
+        unit: 'kg',
+      );
+      expect(result, isA<ItemThresholdValid>());
+    });
+
+    test('2.5 piece is rejected', () {
+      final result = validateItemThreshold(
+        threshold: Quantity.fromMilli(2500), // 2.5
+        unit: 'piece',
+      );
+      expect(result, isA<ItemThresholdFractionalForCountableUnit>());
+    });
+
+    test('5 piece is accepted', () {
+      final result = validateItemThreshold(
+        threshold: Quantity.fromMilli(5000), // 5
+        unit: 'piece',
+      );
+      expect(result, isA<ItemThresholdValid>());
+    });
+
+    test('negative threshold is rejected', () {
+      final result = validateItemThreshold(
+        threshold: Quantity.fromMilli(-1000), // -1
+        unit: 'kg',
+      );
+      expect(result, isA<ItemThresholdNegative>());
+    });
+
+    test('zero threshold is accepted', () {
+      final result = validateItemThreshold(
+        threshold: Quantity.zero,
+        unit: 'piece',
+      );
+      expect(result, isA<ItemThresholdValid>());
+    });
+
+    test('fractional threshold for measurable unit is accepted', () {
+      final result = validateItemThreshold(
+        threshold: Quantity.fromMilli(1500), // 1.5
+        unit: 'liter',
+      );
+      expect(result, isA<ItemThresholdValid>());
+    });
+
+    test('fractional threshold for box is rejected', () {
+      final result = validateItemThreshold(
+        threshold: Quantity.fromMilli(3750), // 3.75
+        unit: 'box',
+      );
+      expect(result, isA<ItemThresholdFractionalForCountableUnit>());
+    });
+
+    test('fractional threshold for pack is rejected', () {
+      final result = validateItemThreshold(
+        threshold: Quantity.fromMilli(2500), // 2.5
+        unit: 'pack',
+      );
+      expect(result, isA<ItemThresholdFractionalForCountableUnit>());
+    });
+
+    test('fractional threshold for bottle is rejected', () {
+      final result = validateItemThreshold(
+        threshold: Quantity.fromMilli(1500), // 1.5
+        unit: 'bottle',
+      );
+      expect(result, isA<ItemThresholdFractionalForCountableUnit>());
+    });
+
+    test('fractional threshold for dozen is rejected', () {
+      final result = validateItemThreshold(
+        threshold: Quantity.fromMilli(5500), // 5.5
+        unit: 'dozen',
+      );
+      expect(result, isA<ItemThresholdFractionalForCountableUnit>());
+    });
+
+    test('whole threshold for dozen is accepted', () {
+      final result = validateItemThreshold(
+        threshold: Quantity.fromMilli(12000), // 12
+        unit: 'dozen',
+      );
+      expect(result, isA<ItemThresholdValid>());
+    });
+
+    test('fractional threshold for custom unit is accepted', () {
+      final result = validateItemThreshold(
+        threshold: Quantity.fromMilli(2500), // 2.5
+        unit: 'custom_unit',
+      );
+      expect(result, isA<ItemThresholdValid>());
     });
   });
 }

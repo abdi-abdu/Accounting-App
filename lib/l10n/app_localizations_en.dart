@@ -250,6 +250,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get itemUnitCustomHint => 'Enter custom unit';
 
   @override
+  String get itemUnitPiece => 'Piece';
+
+  @override
+  String get itemUnitKg => 'Kilogram';
+
+  @override
+  String get itemUnitGram => 'Gram';
+
+  @override
+  String get itemUnitLiter => 'Liter';
+
+  @override
+  String get itemUnitMl => 'Milliliter';
+
+  @override
+  String get itemUnitMeter => 'Meter';
+
+  @override
+  String get itemUnitCm => 'Centimeter';
+
+  @override
+  String get itemUnitBox => 'Box';
+
+  @override
+  String get itemUnitPack => 'Pack';
+
+  @override
+  String get itemUnitBag => 'Bag';
+
+  @override
+  String get itemUnitBottle => 'Bottle';
+
+  @override
+  String get itemUnitDozen => 'Dozen';
+
+  @override
   String itemSellingPriceLabel(String currency) {
     return 'Selling price ($currency)';
   }
@@ -310,6 +346,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get itemErrorThresholdInvalid => 'Please enter a valid threshold.';
+
+  @override
+  String get itemErrorThresholdNegative => 'Threshold cannot be negative.';
+
+  @override
+  String get itemErrorThresholdFractional =>
+      'This unit does not allow fractional quantities. Please enter a whole number.';
 
   @override
   String get itemsNavLabel => 'Items';

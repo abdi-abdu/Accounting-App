@@ -8,6 +8,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/database/app_database_provider.dart';
 import '../../../core/network/supabase_client_provider.dart';
 import '../../../shared_models/money.dart';
+import '../../../shared_models/quantity.dart';
 import '../domain/item.dart';
 
 /// Repository for inventory items (UC-05). Offline-first: every write goes to
@@ -74,7 +75,7 @@ class ItemRepository {
     required String name,
     required String unitOfMeasure,
     required Money sellingPrice,
-    required double reorderThreshold,
+    required Quantity reorderThreshold,
   }) async {
     final id = _uuid.v4();
 
@@ -85,7 +86,7 @@ class ItemRepository {
       name: name,
       unitOfMeasure: unitOfMeasure,
       sellingPriceSantim: sellingPrice.santim,
-      reorderThreshold: Value(reorderThreshold),
+      reorderThresholdMilli: Value(reorderThreshold.milli),
       isActive: const Value(true),
       synced: const Value(false), // Not yet pushed to Supabase.
     );
@@ -117,14 +118,14 @@ class ItemRepository {
     required String name,
     required String unitOfMeasure,
     required Money sellingPrice,
-    required double reorderThreshold,
+    required Quantity reorderThreshold,
   }) async {
     final companion = ItemRowsCompanion(
       categoryId: Value(categoryId),
       name: Value(name),
       unitOfMeasure: Value(unitOfMeasure),
       sellingPriceSantim: Value(sellingPrice.santim),
-      reorderThreshold: Value(reorderThreshold),
+      reorderThresholdMilli: Value(reorderThreshold.milli),
       synced: const Value(false), // Mark dirty after any edit.
     );
 
@@ -190,7 +191,7 @@ class ItemRepository {
         'name': row.name,
         'unit_of_measure': row.unitOfMeasure,
         'master_selling_price': Money.fromSantim(row.sellingPriceSantim).toSupabaseString(),
-        'reorder_threshold': row.reorderThreshold,
+        'reorder_threshold': Quantity.fromMilli(row.reorderThresholdMilli).toSupabaseString(),
         'is_active': row.isActive,
       };
 
@@ -229,7 +230,7 @@ class ItemRepository {
       name: row.name,
       unitOfMeasure: row.unitOfMeasure,
       sellingPrice: Money.fromSantim(row.sellingPriceSantim),
-      reorderThreshold: row.reorderThreshold,
+      reorderThreshold: Quantity.fromMilli(row.reorderThresholdMilli),
       barcode: row.barcode,
       imageUrl: row.imageUrl,
       isActive: row.isActive,
@@ -244,7 +245,7 @@ class ItemRepository {
       name: json['name'] as String,
       unitOfMeasure: json['unit_of_measure'] as String,
       sellingPriceSantim: Money.fromSupabaseNumeric(json['master_selling_price']).santim,
-      reorderThreshold: Value((json['reorder_threshold'] as num).toDouble()),
+      reorderThresholdMilli: Value(Quantity.fromSupabaseNumeric(json['reorder_threshold']).milli),
       barcode: Value(json['barcode'] as String?),
       imageUrl: Value(json['image_url'] as String?),
       isActive: Value(json['is_active'] as bool? ?? true),

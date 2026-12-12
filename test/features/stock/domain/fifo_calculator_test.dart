@@ -12,7 +12,7 @@ void main() {
         FifoBatch(
           id: 'batch1',
           remaining: Quantity.fromMilli(10000), // 10 units
-          costPerUnit: Money.fromSantim(500),
+          costPerUnit: const Money.fromSantim(500),
           receivedAt: DateTime(2024, 1, 1),
         ),
       ];
@@ -37,7 +37,7 @@ void main() {
         FifoBatch(
           id: 'batch1',
           remaining: Quantity.fromMilli(5000), // 5 units
-          costPerUnit: Money.fromSantim(1000),
+          costPerUnit: const Money.fromSantim(1000),
           receivedAt: DateTime(2024, 1, 1),
         ),
       ];
@@ -60,13 +60,13 @@ void main() {
         FifoBatch(
           id: 'batch1',
           remaining: Quantity.fromMilli(3000), // 3 units
-          costPerUnit: Money.fromSantim(500),
+          costPerUnit: const Money.fromSantim(500),
           receivedAt: DateTime(2024, 1, 1),
         ),
         FifoBatch(
           id: 'batch2',
           remaining: Quantity.fromMilli(5000), // 5 units
-          costPerUnit: Money.fromSantim(600),
+          costPerUnit: const Money.fromSantim(600),
           receivedAt: DateTime(2024, 1, 2),
         ),
       ];
@@ -100,19 +100,19 @@ void main() {
         FifoBatch(
           id: 'batch1',
           remaining: Quantity.fromMilli(2000), // 2 units
-          costPerUnit: Money.fromSantim(500),
+          costPerUnit: const Money.fromSantim(500),
           receivedAt: DateTime(2024, 1, 1),
         ),
         FifoBatch(
           id: 'batch2',
           remaining: Quantity.fromMilli(3000), // 3 units
-          costPerUnit: Money.fromSantim(600),
+          costPerUnit: const Money.fromSantim(600),
           receivedAt: DateTime(2024, 1, 2),
         ),
         FifoBatch(
           id: 'batch3',
           remaining: Quantity.fromMilli(5000), // 5 units
-          costPerUnit: Money.fromSantim(700),
+          costPerUnit: const Money.fromSantim(700),
           receivedAt: DateTime(2024, 1, 3),
         ),
       ];
@@ -139,7 +139,7 @@ void main() {
         FifoBatch(
           id: 'batch1',
           remaining: Quantity.fromMilli(3000), // 3 units
-          costPerUnit: Money.fromSantim(500),
+          costPerUnit: const Money.fromSantim(500),
           receivedAt: DateTime(2024, 1, 1),
         ),
       ];
@@ -161,13 +161,13 @@ void main() {
         FifoBatch(
           id: 'batch1',
           remaining: Quantity.zero,
-          costPerUnit: Money.fromSantim(500),
+          costPerUnit: const Money.fromSantim(500),
           receivedAt: DateTime(2024, 1, 1),
         ),
         FifoBatch(
           id: 'batch2',
           remaining: Quantity.fromMilli(5000), // 5 units
-          costPerUnit: Money.fromSantim(600),
+          costPerUnit: const Money.fromSantim(600),
           receivedAt: DateTime(2024, 1, 2),
         ),
       ];
@@ -189,19 +189,19 @@ void main() {
         FifoBatch(
           id: 'batch3',
           remaining: Quantity.fromMilli(5000),
-          costPerUnit: Money.fromSantim(700),
+          costPerUnit: const Money.fromSantim(700),
           receivedAt: DateTime(2024, 1, 3),
         ),
         FifoBatch(
           id: 'batch1',
           remaining: Quantity.fromMilli(5000),
-          costPerUnit: Money.fromSantim(500),
+          costPerUnit: const Money.fromSantim(500),
           receivedAt: DateTime(2024, 1, 1),
         ),
         FifoBatch(
           id: 'batch2',
           remaining: Quantity.fromMilli(5000),
-          costPerUnit: Money.fromSantim(600),
+          costPerUnit: const Money.fromSantim(600),
           receivedAt: DateTime(2024, 1, 2),
         ),
       ];
@@ -225,19 +225,19 @@ void main() {
         FifoBatch(
           id: 'batch-c',
           remaining: Quantity.fromMilli(5000),
-          costPerUnit: Money.fromSantim(700),
+          costPerUnit: const Money.fromSantim(700),
           receivedAt: sameDate,
         ),
         FifoBatch(
           id: 'batch-a',
           remaining: Quantity.fromMilli(5000),
-          costPerUnit: Money.fromSantim(500),
+          costPerUnit: const Money.fromSantim(500),
           receivedAt: sameDate,
         ),
         FifoBatch(
           id: 'batch-b',
           remaining: Quantity.fromMilli(5000),
-          costPerUnit: Money.fromSantim(600),
+          costPerUnit: const Money.fromSantim(600),
           receivedAt: sameDate,
         ),
       ];
@@ -260,7 +260,7 @@ void main() {
         FifoBatch(
           id: 'batch1',
           remaining: Quantity.fromMilli(2500), // 2.5 kg
-          costPerUnit: Money.fromSantim(1000),
+          costPerUnit: const Money.fromSantim(1000),
           receivedAt: DateTime(2024, 1, 1),
         ),
       ];
@@ -282,13 +282,13 @@ void main() {
         FifoBatch(
           id: 'batch1',
           remaining: Quantity.fromMilli(1), // 0.001 units
-          costPerUnit: Money.fromSantim(1001), // 10.01 Birr
+          costPerUnit: const Money.fromSantim(1001), // 10.01 Birr
           receivedAt: DateTime(2024, 1, 1),
         ),
         FifoBatch(
           id: 'batch2',
           remaining: Quantity.fromMilli(1000), // 1 unit
-          costPerUnit: Money.fromSantim(1001), // 10.01 Birr
+          costPerUnit: const Money.fromSantim(1001), // 10.01 Birr
           receivedAt: DateTime(2024, 1, 2),
         ),
       ];
@@ -314,7 +314,7 @@ void main() {
         FifoBatch(
           id: 'batch1',
           remaining: Quantity.fromMilli(5000),
-          costPerUnit: Money.fromSantim(500),
+          costPerUnit: const Money.fromSantim(500),
           receivedAt: DateTime(2024, 1, 1),
         ),
       ];
@@ -332,7 +332,7 @@ void main() {
         FifoBatch(
           id: 'batch1',
           remaining: Quantity.fromMilli(5000),
-          costPerUnit: Money.fromSantim(500),
+          costPerUnit: const Money.fromSantim(500),
           receivedAt: DateTime(2024, 1, 1),
         ),
       ];
@@ -350,13 +350,13 @@ void main() {
         FifoBatch(
           id: 'batch1',
           remaining: Quantity.fromMilli(3333), // 3.333 units
-          costPerUnit: Money.fromSantim(500),
+          costPerUnit: const Money.fromSantim(500),
           receivedAt: DateTime(2024, 1, 1),
         ),
         FifoBatch(
           id: 'batch2',
           remaining: Quantity.fromMilli(6667), // 6.667 units
-          costPerUnit: Money.fromSantim(600),
+          costPerUnit: const Money.fromSantim(600),
           receivedAt: DateTime(2024, 1, 2),
         ),
       ];
@@ -444,7 +444,7 @@ void main() {
           batches.add(FifoBatch(
             id: 'batch-$i',
             remaining: Quantity.fromMilli(remaining),
-            costPerUnit: Money.fromSantim(500),
+            costPerUnit: const Money.fromSantim(500),
             receivedAt: DateTime(2024, 1, 1 + i),
           ));
         }

@@ -249,6 +249,42 @@ class AppLocalizationsAm extends AppLocalizations {
   String get itemUnitCustomHint => 'ብጁ መለኪያ ያስገቡ';
 
   @override
+  String get itemUnitPiece => 'ቁራጭ';
+
+  @override
+  String get itemUnitKg => 'ኪሎግራም';
+
+  @override
+  String get itemUnitGram => 'ግራም';
+
+  @override
+  String get itemUnitLiter => 'ሊትር';
+
+  @override
+  String get itemUnitMl => 'ሚሊሊትር';
+
+  @override
+  String get itemUnitMeter => 'ሜትር';
+
+  @override
+  String get itemUnitCm => 'ሴንቲሜትር';
+
+  @override
+  String get itemUnitBox => 'ሳጥን';
+
+  @override
+  String get itemUnitPack => 'ፓኬት';
+
+  @override
+  String get itemUnitBag => 'ከረጢት';
+
+  @override
+  String get itemUnitBottle => 'ጠርሙስ';
+
+  @override
+  String get itemUnitDozen => 'ደርዘን';
+
+  @override
   String itemSellingPriceLabel(String currency) {
     return 'የሽያጭ ዋጋ ($currency)';
   }
@@ -308,6 +344,13 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get itemErrorThresholdInvalid => 'እባክዎ ትክክለኛ ወሰን ያስገቡ።';
+
+  @override
+  String get itemErrorThresholdNegative => 'ወሰን አሉታዊ ሊሆን አይችልም።';
+
+  @override
+  String get itemErrorThresholdFractional =>
+      'ይህ መለኪያ ክፍል ክፍልፋይ መጠኖችን አይፈቅድም። እባክዎ ሙሉ ቁጥር ያስገቡ።';
 
   @override
   String get itemsNavLabel => 'እቃዎች';
