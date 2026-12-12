@@ -23,7 +23,7 @@ Three roles exist, defined by SRS v2.0 Section 2.1. The matrix below makes every
 | Create/edit item categories | ❌ | ✅ | ❌ |
 | Create/edit items | ❌ | ✅ | ❌ |
 | Edit item master selling price | ❌ | ✅ | ❌ |
-| Add stock (create stock batch) | ❌ | ✅ | ✅ |
+| Add stock (create stock batch) | ❌ | ✅ | ❌ (v1; planned: goods-received request workflow) |
 | Record a sale | ❌ | ✅ | ✅ |
 | Override sale price (per transaction only) | ❌ | ✅ | ✅ |
 | Record an expense | ❌ | ✅ | ✅ |
@@ -120,11 +120,12 @@ Three roles exist, defined by SRS v2.0 Section 2.1. The matrix below makes every
 - **Related FR:** FR-3.1–3.4
 
 ### UC-06: Add Stock (Create Stock Batch)
-- **Actor:** Owner or Staff
+- **Actor:** Owner (v1)
 - **Main Flow:**
-  1. User selects an item and enters quantity received + purchase cost for this batch + date
+  1. Owner selects an item and enters quantity received + purchase cost for this batch + date
   2. System creates a new stock batch record (append-only)
   3. Item's displayed stock quantity updates as the sum of all unconsumed batches
+- **Note:** Staff are not permitted to create stock batches in v1 because batches contain purchase cost data. A future "Staff submit goods-received without cost, Owner approves" workflow is planned as a separate `goods_received_requests` table whose approval process calls the same batch-creation path, ensuring stock batches never contain cost-less rows.
 - **Related FR:** FR-4.1–4.2, FR-4.6
 
 ### UC-07: Record a Sale

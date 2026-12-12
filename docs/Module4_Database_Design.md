@@ -108,12 +108,15 @@
 | business_id | uuid, FK → businesses | |
 | item_id | uuid, FK → items | |
 | quantity_received | numeric | Original quantity added |
-| quantity_remaining | numeric | Decremented as batches are consumed by sales |
+| quantity_remaining | numeric | Decrements as batches are consumed by sales; can only decrease, never increase |
 | purchase_cost_per_unit | numeric | Locked at time of entry — this is what FIFO reads |
 | received_at | timestamptz | Determines FIFO order (oldest first) |
-| created_by | uuid, FK → profiles | Owner or Staff who added it |
+| created_by | uuid, FK → profiles | Owner who added it (Staff not permitted in v1) |
+| is_voided | boolean | Marks batch as voided (mistake correction) |
+| voided_at | timestamptz, nullable | When voided |
+| voided_by | uuid, FK → profiles, nullable | Who voided it |
 
-*Current stock for an item = `SUM(quantity_remaining)` across its batches — never a stored/mutable single value (FR-4.2).*
+*Current stock for an item = `SUM(quantity_remaining)` across its **non-voided** batches — never a stored/mutable single value (FR-4.2). The staff view (`stock_batches_staff_view`) excludes voided batches and cost columns.*
 
 ### 2.9 `sales` (Header — append-only)
 | Column | Type | Notes |

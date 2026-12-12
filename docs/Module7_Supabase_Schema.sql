@@ -590,3 +590,30 @@ $$ language sql stable;
 -- Do not edit Section 11 here — this file reflects what was originally
 -- written. The migration files are the authoritative corrections.
 -- ============================================================================
+
+-- ============================================================================
+-- 18. CORRECTION: Stock batches are Owner-only, with voiding support
+-- (same style as Sections 15, 16, and 17 above)
+-- ============================================================================
+-- The original Section 10 RLS policy "owner or staff insert stock batches"
+-- allowed Staff to create batches, which violates Rule 4 (Staff must never
+-- see cost/COGS data). Since stock_batches contains purchase_cost_per_unit,
+-- Staff devices must never write to this table.
+--
+-- Additionally, the original schema did not support voiding stock batches
+-- entered by mistake (e.g., wrong quantity or wrong item). This migration
+-- adds is_voided, voided_at, voided_by columns, a ledger guard trigger that
+-- enforces immutability rules, and updates the staff view to exclude voided
+-- batches.
+--
+-- A future "Staff submit goods-received without cost, Owner approves"
+-- workflow will use a separate goods_received_requests table whose approval
+-- process calls the same batch-creation path, ensuring stock batches never
+-- contain cost-less rows.
+--
+-- Corrected in:
+--   supabase/migrations/20261212000000_stock_batches_owner_only_and_void.sql
+--
+-- Do not edit Section 10 here — this file reflects what was originally
+-- written. The migration file is the authoritative correction.
+-- ============================================================================

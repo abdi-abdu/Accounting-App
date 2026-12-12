@@ -132,6 +132,13 @@ Every quantity value in the app uses the `Quantity` type (from `lib/shared_model
 
 Drift tables store quantities as `IntColumn` (milli-units). Never use floating-point columns for quantities.
 
+### Convention 10 — Stock batches are Owner-only and always have purchase cost
+Stock batches are created only through `StockRepository.addBatch` and always contain a purchase cost. Never insert cost-less batches into `stock_batches` — this would break FIFO costing and violate Rule 4 (Staff must never see cost data).
+
+Staff are not permitted to create stock batches in v1. A future "Staff submit goods-received without cost, Owner approves" workflow will use a separate `goods_received_requests` table whose approval process calls the same batch-creation path.
+
+Staff devices never store or read purchase cost from stock batches. When Staff need to read batch data (e.g., to display stock levels), they read from `stock_batches_staff_view`, which excludes `purchase_cost_per_unit`, `is_voided` batches, and filters to `business_id = auth_business_id()` with `security_barrier`.
+
 ---
 
 ## Working Rules
