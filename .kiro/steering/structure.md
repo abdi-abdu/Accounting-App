@@ -124,3 +124,10 @@ Every monetary value in the app uses the `Money` type (from `lib/shared_models/m
 - **Supabase boundary**: `.toSupabaseString()` when writing to the database, `Money.fromSupabaseNumeric(json['field'])` when reading.
 
 Drift tables store monetary values as `IntColumn` (santim). Never use floating-point columns for money.
+
+### Convention 9 — Quantity type for all quantities
+Every quantity value in the app uses the `Quantity` type (from `lib/shared_models/quantity.dart`), never `double` or `num`. Quantity stores values as integer thousandths (milli-units): 2.5 kg = 2500 milli. This ensures exact arithmetic for stock calculations. Conversion happens only at two boundaries:
+- **UI boundary**: `Quantity.parse(userInput)` for form input (accepts up to 3 decimal places), `.toDisplayString()` for display (drops trailing zeros).
+- **Supabase boundary**: `.toSupabaseString()` when writing to the database (always 3 decimals), `Quantity.fromSupabaseNumeric(json['field'])` when reading.
+
+Drift tables store quantities as `IntColumn` (milli-units). Never use floating-point columns for quantities.
