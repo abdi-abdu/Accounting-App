@@ -11,11 +11,21 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 void main() {
   late AppDatabase db;
   late ItemRepository itemRepo;
+  
+  // Shared fake Supabase functions for all tests
+  Future<void> noOpInsert(String table, Map<String, dynamic> data) async {}
+  Future<void> noOpUpdate(String table, String id, Map<String, dynamic> data) async {}
+  Future<List<Map<String, dynamic>>> emptyFetchTable(String table, String businessId) async => [];
+  Future<List<Map<String, dynamic>>> emptyFetchStaffView(String businessId) async => [];
 
   setUp(() {
     db = AppDatabase.withExecutor(NativeDatabase.memory());
     
-    // ItemRepository with fake Supabase
+    // ItemRepository with no-op fake Supabase
+    // Note: ItemRepository doesn't have injectable Supabase functions like StockRepository.
+    // Refactoring it would require changes beyond the scope of this test cleanup.
+    // The fake client returns empty results for all operations, which is sufficient
+    // for these tests since they focus on StockRepository behavior.
     itemRepo = ItemRepository(
       db: db,
       supabase: _FakeSupabaseClient(),
@@ -99,6 +109,10 @@ void main() {
       final repo = StockRepository(
         db: db,
         itemRepository: itemRepo,
+        insertFn: noOpInsert,
+        updateFn: noOpUpdate,
+        fetchTableFn: emptyFetchTable,
+        fetchStaffViewFn: emptyFetchStaffView,
       );
 
       final result = await repo.addBatch(
@@ -129,6 +143,10 @@ void main() {
       final repo = StockRepository(
         db: db,
         itemRepository: itemRepo,
+        insertFn: noOpInsert,
+        updateFn: noOpUpdate,
+        fetchTableFn: emptyFetchTable,
+        fetchStaffViewFn: emptyFetchStaffView,
       );
 
       final result = await repo.addBatch(
@@ -160,6 +178,10 @@ void main() {
       final repo = StockRepository(
         db: db,
         itemRepository: itemRepo,
+        insertFn: noOpInsert,
+        updateFn: noOpUpdate,
+        fetchTableFn: emptyFetchTable,
+        fetchStaffViewFn: emptyFetchStaffView,
       );
 
       final result = await repo.addBatch(
@@ -264,6 +286,10 @@ void main() {
       final repo = StockRepository(
         db: db,
         itemRepository: itemRepo,
+        insertFn: noOpInsert,
+        updateFn: noOpUpdate,
+        fetchTableFn: emptyFetchTable,
+        fetchStaffViewFn: emptyFetchStaffView,
       );
 
       final addResult = await repo.addBatch(
@@ -301,6 +327,10 @@ void main() {
       final repo = StockRepository(
         db: db,
         itemRepository: itemRepo,
+        insertFn: noOpInsert,
+        updateFn: noOpUpdate,
+        fetchTableFn: emptyFetchTable,
+        fetchStaffViewFn: emptyFetchStaffView,
       );
 
       final addResult = await repo.addBatch(
@@ -337,6 +367,10 @@ void main() {
       final repo = StockRepository(
         db: db,
         itemRepository: itemRepo,
+        insertFn: noOpInsert,
+        updateFn: noOpUpdate,
+        fetchTableFn: emptyFetchTable,
+        fetchStaffViewFn: emptyFetchStaffView,
       );
 
       final addResult = await repo.addBatch(
@@ -358,6 +392,62 @@ void main() {
       // Stock level should be zero
       stockLevels = await repo.watchStockLevels('biz-1').first;
       expect(stockLevels[item.id]?.milli ?? 0, 0);
+    });
+
+    test('voidBatch remote update receives only batch id, is_voided, and voided_at', () async {
+      final item = await itemRepo.createItem(
+        businessId: 'biz-1',
+        categoryId: 'cat-1',
+        name: 'Test Item',
+        unitOfMeasure: 'piece',
+        sellingPrice: const Money.fromSantim(1000),
+        reorderThreshold: Quantity.fromMilli(5000),
+      );
+
+      // Track the update call
+      String? updatedId;
+      Map<String, dynamic>? updatedData;
+      
+      final repo = StockRepository(
+        db: db,
+        itemRepository: itemRepo,
+        insertFn: noOpInsert,
+        updateFn: (table, id, data) async {
+          updatedId = id;
+          updatedData = data;
+        },
+        fetchTableFn: emptyFetchTable,
+        fetchStaffViewFn: emptyFetchStaffView,
+      );
+
+      final addResult = await repo.addBatch(
+        businessId: 'biz-1',
+        itemId: item.id,
+        quantityReceived: Quantity.fromMilli(10000),
+        costPerUnit: const Money.fromSantim(500),
+        currentUserId: 'user-1',
+      );
+      final batch = (addResult as AddBatchSuccess).batch;
+
+      // Void it
+      await repo.voidBatch(batch.id, 'biz-1');
+      
+      // Wait for async sync operation to complete
+      await Future.delayed(const Duration(milliseconds: 100));
+
+      // Check remote update received only void-related fields
+      expect(updatedId, batch.id);
+      expect(updatedData != null, true);
+      expect(updatedData!.keys.length, 2); // Only is_voided and voided_at
+      expect(updatedData!['is_voided'], true);
+      expect(updatedData!['voided_at'], isA<String>()); // UTC ISO timestamp
+      
+      // Verify no cost, quantity, or voided_by fields
+      expect(updatedData!.containsKey('purchase_cost_per_unit'), false);
+      expect(updatedData!.containsKey('quantity_received'), false);
+      expect(updatedData!.containsKey('quantity_remaining'), false);
+      expect(updatedData!.containsKey('voided_by'), false);
+      expect(updatedData!.containsKey('created_by'), false);
     });
   });
 
@@ -516,15 +606,32 @@ void main() {
   });
 }
 
-/// Minimal fake Supabase client for ItemRepository
+/// Minimal no-op fake Supabase client for ItemRepository.
+/// ItemRepository doesn't have injectable Supabase functions like StockRepository does.
+/// Refactoring it to add injectable functions would require changes beyond the scope
+/// of this test cleanup task. This fake returns empty/no-op results for all operations,
+/// which is sufficient since these tests focus on StockRepository behavior, not ItemRepository.
 class _FakeSupabaseClient implements SupabaseClient {
   @override
-  dynamic noSuchMethod(Invocation invocation) => _FakeQueryBuilder();
+  dynamic noSuchMethod(Invocation invocation) {
+    // Return a fake query builder that returns empty results
+    return _FakeQueryBuilder();
+  }
 }
 
 class _FakeQueryBuilder {
   @override
-  dynamic noSuchMethod(Invocation invocation) => this;
-  
-  Future<void> call() async {}
+  dynamic noSuchMethod(Invocation invocation) {
+    // For method chains, return self
+    if (invocation.memberName == #select ||
+        invocation.memberName == #from ||
+        invocation.memberName == #eq ||
+        invocation.memberName == #update ||
+        invocation.memberName == #insert ||
+        invocation.memberName == #upsert) {
+      return this;
+    }
+    // For terminal operations, return empty list (most common case for ItemRepository.syncFromSupabase)
+    return <Map<String, dynamic>>[];
+  }
 }

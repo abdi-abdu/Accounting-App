@@ -4,11 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/auth/session_state.dart';
 import '../../../../core/localization/app_l10n_provider.dart';
 import '../../../../core/widgets/back_button.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared_models/money.dart';
 import '../../../../shared_models/money_quantity.dart';
 import '../../../../shared_models/quantity.dart';
 import '../../../../shared_models/user_role.dart';
 import '../../../items/data/item_repository.dart';
+import '../../../items/domain/item.dart';
 import '../../../items/domain/units_of_measure.dart';
 import '../../data/stock_repository.dart';
 import '../../domain/stock_level.dart';
@@ -115,7 +117,7 @@ class _StockScreenState extends ConsumerState<StockScreen> {
     );
   }
 
-  String _getUnitLabel(dynamic l10n, String unit) {
+  String _getUnitLabel(AppLocalizations l10n, String unit) {
     final normalized = normalizeUnitOfMeasure(unit);
     switch (normalized) {
       case 'piece': return l10n.itemUnitPiece;
@@ -150,7 +152,7 @@ class _StockScreenState extends ConsumerState<StockScreen> {
     }
   }
 
-  String _getStatusLabel(dynamic l10n, StockStatus status) {
+  String _getStatusLabel(AppLocalizations l10n, StockStatus status) {
     switch (status) {
       case StockStatus.outOfStock: return l10n.stockStatusOutOfStock;
       case StockStatus.low: return l10n.stockStatusLow;
@@ -173,7 +175,7 @@ class _StockScreenState extends ConsumerState<StockScreen> {
     );
   }
 
-  void _showBatchesDialog(BuildContext context, WidgetRef ref, item, dynamic l10n) {
+  void _showBatchesDialog(BuildContext context, WidgetRef ref, Item item, AppLocalizations l10n) {
     showDialog(
       context: context,
       builder: (context) => BatchHistoryDialog(
@@ -203,9 +205,9 @@ class AddStockDialog extends StatefulWidget {
     required this.controller,
   });
 
-  final dynamic item;
+  final Item item;
   final String userId;
-  final dynamic l10n;
+  final AppLocalizations l10n;
   final StockScreenController controller;
 
   @override
@@ -365,8 +367,8 @@ class BatchHistoryDialog extends ConsumerWidget {
     required this.l10n,
   });
 
-  final dynamic item;
-  final dynamic l10n;
+  final Item item;
+  final AppLocalizations l10n;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -432,7 +434,7 @@ class BatchHistoryDialog extends ConsumerWidget {
     );
   }
 
-  String _getBatchStatusLabel(dynamic l10n, batch) {
+  String _getBatchStatusLabel(AppLocalizations l10n, batch) {
     if (batch.isVoided) return l10n.stockBatchStatusVoided;
     if (batch.isTouched) return l10n.stockBatchStatusPartiallySold;
     return l10n.stockBatchStatusUntouched;
