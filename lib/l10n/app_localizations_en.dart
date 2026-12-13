@@ -356,4 +356,124 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get itemsNavLabel => 'Items';
+
+  @override
+  String get stockTitle => 'Stock';
+
+  @override
+  String get stockEmpty => 'No items yet. Add items first to manage stock.';
+
+  @override
+  String get stockAddButton => 'Add stock';
+
+  @override
+  String get stockBatchesButton => 'Batches';
+
+  @override
+  String get stockAddTitle => 'Add stock';
+
+  @override
+  String get stockQuantityLabel => 'Quantity';
+
+  @override
+  String get stockQuantityHint => '0';
+
+  @override
+  String stockCostPerUnitLabel(String currency) {
+    return 'Cost per unit ($currency)';
+  }
+
+  @override
+  String get stockCostPerUnitHint => '0.00';
+
+  @override
+  String stockTotalCostLabel(String amount) {
+    return 'Total cost: $amount';
+  }
+
+  @override
+  String get stockSaveButton => 'Save';
+
+  @override
+  String get stockCancelButton => 'Cancel';
+
+  @override
+  String get stockBatchesTitle => 'Stock batches';
+
+  @override
+  String get stockBatchesEmpty => 'No batches yet.';
+
+  @override
+  String get stockBatchReceivedLabel => 'Received';
+
+  @override
+  String get stockBatchRemainingLabel => 'Remaining';
+
+  @override
+  String get stockBatchCostLabel => 'Cost per unit';
+
+  @override
+  String get stockBatchStatusUntouched => 'Untouched';
+
+  @override
+  String get stockBatchStatusPartiallySold => 'Partly sold';
+
+  @override
+  String get stockBatchStatusVoided => 'Voided';
+
+  @override
+  String get stockVoidButton => 'Void';
+
+  @override
+  String get stockVoidTitle => 'Void batch';
+
+  @override
+  String get stockVoidConfirm => 'Void this batch? This cannot be undone.';
+
+  @override
+  String get stockVoidSuccess => 'Batch voided successfully.';
+
+  @override
+  String get stockVoidErrorAlreadyVoided => 'This batch is already voided.';
+
+  @override
+  String get stockVoidErrorPartiallyConsumed =>
+      'Cannot void a batch that has been partially consumed.';
+
+  @override
+  String get stockStatusOutOfStock => 'Out of stock';
+
+  @override
+  String get stockStatusLow => 'Low';
+
+  @override
+  String get stockStatusOk => 'OK';
+
+  @override
+  String get stockErrorQuantityInvalid => 'Please enter a valid quantity.';
+
+  @override
+  String get stockErrorQuantityZero => 'Quantity must be greater than zero.';
+
+  @override
+  String get stockErrorQuantityFractional =>
+      'Fractional quantities not allowed for this unit.';
+
+  @override
+  String get stockErrorCostInvalid => 'Please enter a valid cost.';
+
+  @override
+  String get stockErrorCostZero => 'Cost per unit must be greater than zero.';
+
+  @override
+  String get stockErrorItemNotFound => 'Item not found.';
+
+  @override
+  String get stockErrorItemInactive => 'Cannot add stock to an inactive item.';
+
+  @override
+  String get stockAddSuccess => 'Stock added successfully.';
+
+  @override
+  String get stockNavLabel => 'Stock';
 }

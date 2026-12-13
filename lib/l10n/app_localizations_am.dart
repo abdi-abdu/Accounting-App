@@ -354,4 +354,123 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get itemsNavLabel => 'እቃዎች';
+
+  @override
+  String get stockTitle => 'ክምችት';
+
+  @override
+  String get stockEmpty => 'እስካሁን እቃዎች የሉም። በመጀመሪያ እቃዎችን ያክሉ።';
+
+  @override
+  String get stockAddButton => 'ክምችት አክል';
+
+  @override
+  String get stockBatchesButton => 'ተከታታዮች';
+
+  @override
+  String get stockAddTitle => 'ክምችት አክል';
+
+  @override
+  String get stockQuantityLabel => 'መጠን';
+
+  @override
+  String get stockQuantityHint => '0';
+
+  @override
+  String stockCostPerUnitLabel(String currency) {
+    return 'ለአንድ ክፍል ዋጋ ($currency)';
+  }
+
+  @override
+  String get stockCostPerUnitHint => '0.00';
+
+  @override
+  String stockTotalCostLabel(String amount) {
+    return 'ጠቅላላ ወጪ፦ $amount';
+  }
+
+  @override
+  String get stockSaveButton => 'አስቀምጥ';
+
+  @override
+  String get stockCancelButton => 'ሰርዝ';
+
+  @override
+  String get stockBatchesTitle => 'የክምችት ተከታታዮች';
+
+  @override
+  String get stockBatchesEmpty => 'እስካሁን ተከታታዮች የሉም።';
+
+  @override
+  String get stockBatchReceivedLabel => 'ተቀብሏል';
+
+  @override
+  String get stockBatchRemainingLabel => 'የቀረው';
+
+  @override
+  String get stockBatchCostLabel => 'ለአንድ ክፍል ዋጋ';
+
+  @override
+  String get stockBatchStatusUntouched => 'ያልተነካ';
+
+  @override
+  String get stockBatchStatusPartiallySold => 'በከፊል ተሽጧል';
+
+  @override
+  String get stockBatchStatusVoided => 'ተሰርዟል';
+
+  @override
+  String get stockVoidButton => 'ሰርዝ';
+
+  @override
+  String get stockVoidTitle => 'ተከታታይ ሰርዝ';
+
+  @override
+  String get stockVoidConfirm => 'ይህን ተከታታይ መሰረዝ ይፈልጋሉ? ይህ መመለስ አይችልም።';
+
+  @override
+  String get stockVoidSuccess => 'ተከታታዩ በተሳካ ሁኔታ ተሰርዟል።';
+
+  @override
+  String get stockVoidErrorAlreadyVoided => 'ይህ ተከታታይ አስቀድሞ ተሰርዟል።';
+
+  @override
+  String get stockVoidErrorPartiallyConsumed =>
+      'በከፊል የተጠቀመበት ተከታታይ መሰረዝ አይቻልም።';
+
+  @override
+  String get stockStatusOutOfStock => 'ክምችት አለቀ';
+
+  @override
+  String get stockStatusLow => 'ዝቅተኛ';
+
+  @override
+  String get stockStatusOk => 'ጥሩ';
+
+  @override
+  String get stockErrorQuantityInvalid => 'እባክዎ ትክክለኛ መጠን ያስገቡ።';
+
+  @override
+  String get stockErrorQuantityZero => 'መጠን ከዜሮ የበለጠ መሆን አለበት።';
+
+  @override
+  String get stockErrorQuantityFractional => 'ለዚህ መለኪያ ክፍልፋይ መጠኖች አይፈቀዱም።';
+
+  @override
+  String get stockErrorCostInvalid => 'እባክዎ ትክክለኛ ዋጋ ያስገቡ።';
+
+  @override
+  String get stockErrorCostZero => 'ለአንድ ክፍል ዋጋ ከዜሮ የበለጠ መሆን አለበት።';
+
+  @override
+  String get stockErrorItemNotFound => 'እቃው አልተገኘም።';
+
+  @override
+  String get stockErrorItemInactive => 'ወደ የተቦዘነ እቃ ክምችት መጨመር አይቻልም።';
+
+  @override
+  String get stockAddSuccess => 'ክምችት በተሳካ ሁኔታ ታክሏል።';
+
+  @override
+  String get stockNavLabel => 'ክምችት';
 }

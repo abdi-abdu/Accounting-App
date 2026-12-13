@@ -8,6 +8,7 @@ import '../../features/onboarding/presentation/screens/business_setup_screen.dar
 import '../../features/onboarding/presentation/screens/login_screen.dart';
 import '../../features/onboarding/presentation/screens/signup_screen.dart';
 import '../../features/onboarding/presentation/screens/splash_screen.dart';
+import '../../features/stock/presentation/screens/stock_screen.dart';
 import '../../features/dashboard/presentation/screens/placeholder_home_screen.dart';
 import '../auth/session_state.dart';
 
@@ -30,6 +31,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/home', builder: (context, state) => const PlaceholderHomeScreen()),
       GoRoute(path: '/categories', builder: (context, state) => const CategoriesScreen()),
       GoRoute(path: '/items', builder: (context, state) => const ItemsScreen()),
+      GoRoute(path: '/stock', builder: (context, state) => const StockScreen()),
     ],
     errorBuilder: (context, state) => _ErrorScreen(error: state.error),
     redirect: (context, state) {

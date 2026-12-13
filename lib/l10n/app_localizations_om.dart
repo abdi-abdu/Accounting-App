@@ -359,4 +359,128 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get itemsNavLabel => 'Meeshaalee';
+
+  @override
+  String get stockTitle => 'Kuusaa';
+
+  @override
+  String get stockEmpty =>
+      'Ammallee meeshaaleen hin jiran. Jalqaba meeshaalee dabalaa.';
+
+  @override
+  String get stockAddButton => 'Kuusaa dabaluu';
+
+  @override
+  String get stockBatchesButton => 'Walitti qabamtoota';
+
+  @override
+  String get stockAddTitle => 'Kuusaa dabaluu';
+
+  @override
+  String get stockQuantityLabel => 'Hamma';
+
+  @override
+  String get stockQuantityHint => '0';
+
+  @override
+  String stockCostPerUnitLabel(String currency) {
+    return 'Tokkoo tokkoo gatii ($currency)';
+  }
+
+  @override
+  String get stockCostPerUnitHint => '0.00';
+
+  @override
+  String stockTotalCostLabel(String amount) {
+    return 'Walii galaa baasii: $amount';
+  }
+
+  @override
+  String get stockSaveButton => 'Olkaa\'i';
+
+  @override
+  String get stockCancelButton => 'Haquu';
+
+  @override
+  String get stockBatchesTitle => 'Walitti qabamtoota kuusaa';
+
+  @override
+  String get stockBatchesEmpty => 'Ammallee walitti qabamtoota hin jiran.';
+
+  @override
+  String get stockBatchReceivedLabel => 'Fudhatame';
+
+  @override
+  String get stockBatchRemainingLabel => 'Hafe';
+
+  @override
+  String get stockBatchCostLabel => 'Tokkoo tokkoo gatii';
+
+  @override
+  String get stockBatchStatusUntouched => 'Hin tuqamne';
+
+  @override
+  String get stockBatchStatusPartiallySold => 'Kutaa gurgurfame';
+
+  @override
+  String get stockBatchStatusVoided => 'Haqame';
+
+  @override
+  String get stockVoidButton => 'Haquu';
+
+  @override
+  String get stockVoidTitle => 'Walitti qabamaa haquu';
+
+  @override
+  String get stockVoidConfirm =>
+      'Walitti qabamaa kana haquuf barbaaddaa? Kun deebi\'uu hin danda\'u.';
+
+  @override
+  String get stockVoidSuccess => 'Walitti qabamaan milkaa\'inaan haqame.';
+
+  @override
+  String get stockVoidErrorAlreadyVoided =>
+      'Walitti qabamaan kun duraan haqameera.';
+
+  @override
+  String get stockVoidErrorPartiallyConsumed =>
+      'Walitti qabamaa kutaadhaan itti fayyadame haquu hin danda\'amu.';
+
+  @override
+  String get stockStatusOutOfStock => 'Kuusaan dhumeeera';
+
+  @override
+  String get stockStatusLow => 'Gadi bu\'aa';
+
+  @override
+  String get stockStatusOk => 'Gaarii';
+
+  @override
+  String get stockErrorQuantityInvalid => 'Maaloo hamma sirrii galchi.';
+
+  @override
+  String get stockErrorQuantityZero => 'Hamma zeeroo ol ta\'uu qaba.';
+
+  @override
+  String get stockErrorQuantityFractional =>
+      'Safartuu kanaaf hamma caccabaa hin hayyamu.';
+
+  @override
+  String get stockErrorCostInvalid => 'Maaloo gatii sirrii galchi.';
+
+  @override
+  String get stockErrorCostZero => 'Tokkoo tokkoo gatii zeeroo ol ta\'uu qaba.';
+
+  @override
+  String get stockErrorItemNotFound => 'Meeshaan hin argamne.';
+
+  @override
+  String get stockErrorItemInactive =>
+      'Gara meeshaa hin socho\'ine kuusaa dabaluu hin danda\'amu.';
+
+  @override
+  String get stockAddSuccess => 'Kuusaan milkaa\'inaan dabalame.';
+
+  @override
+  String get stockNavLabel => 'Kuusaa';
 }

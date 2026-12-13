@@ -741,6 +741,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Items'**
   String get itemsNavLabel;
+
+  /// No description provided for @stockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock'**
+  String get stockTitle;
+
+  /// No description provided for @stockEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No items yet. Add items first to manage stock.'**
+  String get stockEmpty;
+
+  /// No description provided for @stockAddButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add stock'**
+  String get stockAddButton;
+
+  /// No description provided for @stockBatchesButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Batches'**
+  String get stockBatchesButton;
+
+  /// No description provided for @stockAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add stock'**
+  String get stockAddTitle;
+
+  /// No description provided for @stockQuantityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get stockQuantityLabel;
+
+  /// No description provided for @stockQuantityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'0'**
+  String get stockQuantityHint;
+
+  /// No description provided for @stockCostPerUnitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost per unit ({currency})'**
+  String stockCostPerUnitLabel(String currency);
+
+  /// No description provided for @stockCostPerUnitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'0.00'**
+  String get stockCostPerUnitHint;
+
+  /// No description provided for @stockTotalCostLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total cost: {amount}'**
+  String stockTotalCostLabel(String amount);
+
+  /// No description provided for @stockSaveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get stockSaveButton;
+
+  /// No description provided for @stockCancelButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get stockCancelButton;
+
+  /// No description provided for @stockBatchesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock batches'**
+  String get stockBatchesTitle;
+
+  /// No description provided for @stockBatchesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No batches yet.'**
+  String get stockBatchesEmpty;
+
+  /// No description provided for @stockBatchReceivedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get stockBatchReceivedLabel;
+
+  /// No description provided for @stockBatchRemainingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get stockBatchRemainingLabel;
+
+  /// No description provided for @stockBatchCostLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost per unit'**
+  String get stockBatchCostLabel;
+
+  /// No description provided for @stockBatchStatusUntouched.
+  ///
+  /// In en, this message translates to:
+  /// **'Untouched'**
+  String get stockBatchStatusUntouched;
+
+  /// No description provided for @stockBatchStatusPartiallySold.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly sold'**
+  String get stockBatchStatusPartiallySold;
+
+  /// No description provided for @stockBatchStatusVoided.
+  ///
+  /// In en, this message translates to:
+  /// **'Voided'**
+  String get stockBatchStatusVoided;
+
+  /// No description provided for @stockVoidButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Void'**
+  String get stockVoidButton;
+
+  /// No description provided for @stockVoidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Void batch'**
+  String get stockVoidTitle;
+
+  /// No description provided for @stockVoidConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Void this batch? This cannot be undone.'**
+  String get stockVoidConfirm;
+
+  /// No description provided for @stockVoidSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch voided successfully.'**
+  String get stockVoidSuccess;
+
+  /// No description provided for @stockVoidErrorAlreadyVoided.
+  ///
+  /// In en, this message translates to:
+  /// **'This batch is already voided.'**
+  String get stockVoidErrorAlreadyVoided;
+
+  /// No description provided for @stockVoidErrorPartiallyConsumed.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot void a batch that has been partially consumed.'**
+  String get stockVoidErrorPartiallyConsumed;
+
+  /// No description provided for @stockStatusOutOfStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get stockStatusOutOfStock;
+
+  /// No description provided for @stockStatusLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get stockStatusLow;
+
+  /// No description provided for @stockStatusOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get stockStatusOk;
+
+  /// No description provided for @stockErrorQuantityInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid quantity.'**
+  String get stockErrorQuantityInvalid;
+
+  /// No description provided for @stockErrorQuantityZero.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity must be greater than zero.'**
+  String get stockErrorQuantityZero;
+
+  /// No description provided for @stockErrorQuantityFractional.
+  ///
+  /// In en, this message translates to:
+  /// **'Fractional quantities not allowed for this unit.'**
+  String get stockErrorQuantityFractional;
+
+  /// No description provided for @stockErrorCostInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid cost.'**
+  String get stockErrorCostInvalid;
+
+  /// No description provided for @stockErrorCostZero.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost per unit must be greater than zero.'**
+  String get stockErrorCostZero;
+
+  /// No description provided for @stockErrorItemNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Item not found.'**
+  String get stockErrorItemNotFound;
+
+  /// No description provided for @stockErrorItemInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot add stock to an inactive item.'**
+  String get stockErrorItemInactive;
+
+  /// No description provided for @stockAddSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock added successfully.'**
+  String get stockAddSuccess;
+
+  /// No description provided for @stockNavLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock'**
+  String get stockNavLabel;
 }
 
 class _AppLocalizationsDelegate

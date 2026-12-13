@@ -4,6 +4,7 @@ import 'connection/connection_native.dart'
     if (dart.library.js_interop) 'connection/connection_web.dart' as impl;
 import 'tables/categories_table.dart';
 import 'tables/items_table.dart';
+import 'tables/stock_batches_table.dart';
 
 part 'app_database.g.dart';
 
@@ -65,12 +66,16 @@ const List<String> itemsV3ToV4Statements = [
 ///        (accepted limitation — OPFS requires COOP/COEP headers; in dev
 ///        without those headers, drift falls back to sharedIndexedDb)
 /// - Mobile (later): Drift over native SQLite via SQLCipher, fully encrypted
-@DriftDatabase(tables: [SchemaVersionMeta, CategoryRows, ItemRows])
+@DriftDatabase(tables: [SchemaVersionMeta, CategoryRows, ItemRows, StockBatchRows])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(impl.openConnection());
+  
+  /// Test-only constructor that accepts an explicit QueryExecutor.
+  /// Used by test files with NativeDatabase.memory().
+  AppDatabase.withExecutor(super.e);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -92,6 +97,10 @@ class AppDatabase extends _$AppDatabase {
             for (final statement in itemsV3ToV4Statements) {
               await m.database.customStatement(statement);
             }
+          }
+          // v4 → v5: add stock_batches table.
+          if (from < 5) {
+            await m.createTable(stockBatchRows);
           }
         },
       );

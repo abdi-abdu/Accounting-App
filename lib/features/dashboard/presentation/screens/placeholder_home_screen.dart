@@ -85,6 +85,12 @@ class PlaceholderHomeScreen extends ConsumerWidget {
                 icon: const Icon(Icons.inventory_2_outlined),
                 label: Text(l10n.itemsNavLabel),
               ),
+              const SizedBox(height: 8),
+              TextButton.icon(
+                onPressed: () => context.push('/stock'),
+                icon: const Icon(Icons.warehouse_outlined),
+                label: Text(l10n.stockNavLabel),
+              ),
             ],
           ),
         ),
