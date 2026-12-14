@@ -3,19 +3,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/categories/presentation/screens/categories_screen.dart';
+import '../../features/dashboard/presentation/screens/placeholder_home_screen.dart';
 import '../../features/items/presentation/screens/items_screen.dart';
+import '../../features/more/presentation/screens/more_screen.dart';
 import '../../features/onboarding/presentation/screens/business_setup_screen.dart';
 import '../../features/onboarding/presentation/screens/login_screen.dart';
 import '../../features/onboarding/presentation/screens/signup_screen.dart';
 import '../../features/onboarding/presentation/screens/splash_screen.dart';
 import '../../features/stock/presentation/screens/stock_screen.dart';
-import '../../features/dashboard/presentation/screens/placeholder_home_screen.dart';
 import '../auth/session_state.dart';
+import '../navigation/app_shell.dart';
 
-/// Phase 1 routing: adds sign-up (UC-01 part 1) and business setup
-/// (UC-01 part 2) to the Phase 0 auth-only flow. Real role-based routing
-/// (Owner vs Staff vs Super Admin landing screens) still comes later,
-/// once actual dashboards exist.
+/// App router with StatefulShellRoute for authenticated shell routes.
+/// Shell routes (/home, /items, /stock, /more, /categories) show NavigationBar
+/// on compact widths and NavigationRail on wider screens.
 final appRouterProvider = Provider<GoRouter>((ref) {
   final authState = ref.watch(authStateProvider);
   final profileAsync = ref.watch(currentProfileProvider);
@@ -28,10 +29,52 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       GoRoute(path: '/signup', builder: (context, state) => const SignUpScreen()),
       GoRoute(path: '/business-setup', builder: (context, state) => const BusinessSetupScreen()),
-      GoRoute(path: '/home', builder: (context, state) => const PlaceholderHomeScreen()),
-      GoRoute(path: '/categories', builder: (context, state) => const CategoriesScreen()),
-      GoRoute(path: '/items', builder: (context, state) => const ItemsScreen()),
-      GoRoute(path: '/stock', builder: (context, state) => const StockScreen()),
+
+      // Shell routes: authenticated screens with navigation
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return AppShell(child: navigationShell);
+        },
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/home',
+                builder: (context, state) => const PlaceholderHomeScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/items',
+                builder: (context, state) => const ItemsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/stock',
+                builder: (context, state) => const StockScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/more',
+                builder: (context, state) => const MoreScreen(),
+              ),
+              // Categories highlights "More" in navigation
+              GoRoute(
+                path: '/categories',
+                builder: (context, state) => const CategoriesScreen(),
+              ),
+            ],
+          ),
+        ],
+      ),
     ],
     errorBuilder: (context, state) => _ErrorScreen(error: state.error),
     redirect: (context, state) {
@@ -64,7 +107,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     },
   );
 });
-
 
 /// Error screen shown when GoRouter cannot match a route.
 class _ErrorScreen extends StatelessWidget {

@@ -151,5 +151,18 @@
   "stockErrorItemNotFound": "እቃው አልተገኘም።",
   "stockErrorItemInactive": "ወደ የተቦዘነ እቃ ክምችት መጨመር አይቻልም።",
   "stockAddSuccess": "ክምችት በተሳካ ሁኔታ ታክሏል።",
-  "stockNavLabel": "ክምችት"
+  "stockNavLabel": "ክምችት",
+
+  "navHome": "መነሻ",
+  "navItems": "ዕቃዎች",
+  "navStock": "አቅርቦት",
+  "navMore": "ተጨማሪ",
+  "offlineBannerMessage": "ለውጦች በዚህ መሣሪያ ላይ ተቀምጠዋል እና በመስመር ላይ ሲመለሱ ይመሳሰላሉ",
+  "settingsLanguage": "ቋንቋ",
+  "signOut": "ውጣ",
+  "cancel": "ሰርዝ",
+  "retry": "እንደገና ሞክር",
+  "emptyStateNoData": "ገና ምንም መረጃ የለም",
+  "errorViewMessage": "የሆነ ስህተት ተፈጥሯል",
+  "loadingMessage": "በመጫን ላይ..."
 }

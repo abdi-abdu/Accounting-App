@@ -141,6 +141,42 @@ Staff devices never store or read purchase cost from stock batches. When Staff n
 
 ---
 
+## UI Conventions
+
+### Design Tokens and Theme
+- **No hardcoded colors or sizes in screens.** Use `AppTokens` for colors, spacing, radii, and dimensions. Use theme properties for text styles.
+- **Phone-first design:** Design for 360px width first, then adapt for wider screens using `ScreenSize` helpers (`isCompact`, `isMedium`, `isExpanded`).
+- **Minimum touch targets:** Every tappable control must be at least 48dp high.
+- **Rounded shapes:** Use `AppTokens.radiusInput` (12) for inputs, `AppTokens.radiusCard` (16) for cards/buttons, `AppTokens.radiusSheet` (24) for dialogs/sheets.
+- **Typography:** Body text at least 16sp with line height at least 1.4 so Ge'ez script is never clipped.
+
+### Shared Widgets
+- Use `lib/core/widgets/` shared widgets instead of building custom versions:
+  - `EmptyState` for "no data yet" states
+  - `LoadingView` for loading spinners
+  - `ErrorView` for error messages with retry
+  - `ListRowCard` for consistent list rows (min 64dp height)
+  - `ItemAvatar` for item initials/photos
+  - `StatusChip` for status indicators (ok, warning, danger, neutral)
+  - `ResponsiveContent` to constrain content width on wide screens
+- Use `AppFormDialog` helper for forms that go full-screen on compact widths and dialog on wider screens.
+
+### Navigation
+- Shell screens (`/home`, `/items`, `/stock`, `/more`) have **no back arrow** — use `automaticallyImplyLeading: false` on AppBar.
+- Nested/detail screens (forms, batch history, settings) **keep the back arrow** via `AppBackButton`.
+- Navigation is defined in `nav_destinations.dart` as the single source of truth.
+
+### Localization
+- **All text must be localized.** Every user-facing string goes in `app_en.arb`, `app_am.arb`, and `app_om.arb` in the same change.
+- Always use `appL10nProvider` (from `core/localization/app_l10n_provider.dart`). Never use `AppLocalizations.of(context)`.
+
+### Responsive Layout
+- Use `context.isCompact`, `context.isMedium`, `context.isExpanded` to adapt layouts.
+- Forms and lists: wrap in `ResponsiveContent` to max width 720 on wide screens.
+- Navigation: `NavigationBar` on compact, `NavigationRail` on medium/expanded.
+
+---
+
 ## Working Rules
 
 ### Final Reports

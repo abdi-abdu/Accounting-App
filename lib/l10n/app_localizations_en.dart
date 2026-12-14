@@ -476,4 +476,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stockNavLabel => 'Stock';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navItems => 'Items';
+
+  @override
+  String get navStock => 'Stock';
+
+  @override
+  String get navMore => 'More';
+
+  @override
+  String get offlineBannerMessage =>
+      'Changes are saved on this device and will sync when back online';
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get emptyStateNoData => 'No data yet';
+
+  @override
+  String get errorViewMessage => 'Something went wrong';
+
+  @override
+  String get loadingMessage => 'Loading...';
 }

@@ -473,4 +473,41 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get stockNavLabel => 'ክምችት';
+
+  @override
+  String get navHome => 'መነሻ';
+
+  @override
+  String get navItems => 'ዕቃዎች';
+
+  @override
+  String get navStock => 'አቅርቦት';
+
+  @override
+  String get navMore => 'ተጨማሪ';
+
+  @override
+  String get offlineBannerMessage =>
+      'ለውጦች በዚህ መሣሪያ ላይ ተቀምጠዋል እና በመስመር ላይ ሲመለሱ ይመሳሰላሉ';
+
+  @override
+  String get settingsLanguage => 'ቋንቋ';
+
+  @override
+  String get signOut => 'ውጣ';
+
+  @override
+  String get cancel => 'ሰርዝ';
+
+  @override
+  String get retry => 'እንደገና ሞክር';
+
+  @override
+  String get emptyStateNoData => 'ገና ምንም መረጃ የለም';
+
+  @override
+  String get errorViewMessage => 'የሆነ ስህተት ተፈጥሯል';
+
+  @override
+  String get loadingMessage => 'በመጫን ላይ...';
 }

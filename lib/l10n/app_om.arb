@@ -154,5 +154,18 @@
   "stockErrorItemNotFound": "Meeshaan hin argamne.",
   "stockErrorItemInactive": "Gara meeshaa hin socho'ine kuusaa dabaluu hin danda'amu.",
   "stockAddSuccess": "Kuusaan milkaa'inaan dabalame.",
-  "stockNavLabel": "Kuusaa"
+  "stockNavLabel": "Kuusaa",
+
+  "navHome": "Mana",
+  "navItems": "Meeshaalee",
+  "navStock": "Kuusaa",
+  "navMore": "Dabalata",
+  "offlineBannerMessage": "Jijjiiramoonni meeshaa kana irratti olkaa'amaniiru, yeroo interneetiin deebi'anitti walsimsifama",
+  "settingsLanguage": "Afaan",
+  "signOut": "Ba'i",
+  "cancel": "Haqii",
+  "retry": "Irra deebi'ii yaali",
+  "emptyStateNoData": "Odeeffannoon amma hin jiru",
+  "errorViewMessage": "Dogoggorri uumame",
+  "loadingMessage": "Fe'aa jira..."
 }

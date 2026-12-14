@@ -199,5 +199,18 @@
   "stockErrorItemNotFound": "Item not found.",
   "stockErrorItemInactive": "Cannot add stock to an inactive item.",
   "stockAddSuccess": "Stock added successfully.",
-  "stockNavLabel": "Stock"
+  "stockNavLabel": "Stock",
+
+  "navHome": "Home",
+  "navItems": "Items",
+  "navStock": "Stock",
+  "navMore": "More",
+  "offlineBannerMessage": "Changes are saved on this device and will sync when back online",
+  "settingsLanguage": "Language",
+  "signOut": "Sign out",
+  "cancel": "Cancel",
+  "retry": "Retry",
+  "emptyStateNoData": "No data yet",
+  "errorViewMessage": "Something went wrong",
+  "loadingMessage": "Loading..."
 }

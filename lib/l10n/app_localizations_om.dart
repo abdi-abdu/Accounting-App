@@ -483,4 +483,41 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get stockNavLabel => 'Kuusaa';
+
+  @override
+  String get navHome => 'Mana';
+
+  @override
+  String get navItems => 'Meeshaalee';
+
+  @override
+  String get navStock => 'Kuusaa';
+
+  @override
+  String get navMore => 'Dabalata';
+
+  @override
+  String get offlineBannerMessage =>
+      'Jijjiiramoonni meeshaa kana irratti olkaa\'amaniiru, yeroo interneetiin deebi\'anitti walsimsifama';
+
+  @override
+  String get settingsLanguage => 'Afaan';
+
+  @override
+  String get signOut => 'Ba\'i';
+
+  @override
+  String get cancel => 'Haqii';
+
+  @override
+  String get retry => 'Irra deebi\'ii yaali';
+
+  @override
+  String get emptyStateNoData => 'Odeeffannoon amma hin jiru';
+
+  @override
+  String get errorViewMessage => 'Dogoggorri uumame';
+
+  @override
+  String get loadingMessage => 'Fe\'aa jira...';
 }
