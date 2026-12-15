@@ -164,5 +164,22 @@
   "retry": "እንደገና ሞክር",
   "emptyStateNoData": "ገና ምንም መረጃ የለም",
   "errorViewMessage": "የሆነ ስህተት ተፈጥሯል",
-  "loadingMessage": "በመጫን ላይ..."
+  "loadingMessage": "በመጫን ላይ...",
+
+  "homeGreeting": "ሰላም፣ {name}",
+  "@homeGreeting": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "homeRoleOwner": "ባለቤት",
+  "@homeRoleOwner": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "homeRoleStaff": "ሰራተኛ",
+  "@homeRoleStaff": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "homeQuickActions": "ፈጣን እርምጃዎች",
+  "@homeQuickActions": {
+    "description": "Best-effort translation, needs native-speaker review"
+  }
 }

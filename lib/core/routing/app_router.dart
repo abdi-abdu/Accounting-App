@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/categories/presentation/screens/categories_screen.dart';
-import '../../features/dashboard/presentation/screens/placeholder_home_screen.dart';
+import '../../features/dashboard/presentation/screens/home_screen.dart';
 import '../../features/items/presentation/screens/items_screen.dart';
 import '../../features/more/presentation/screens/more_screen.dart';
 import '../../features/onboarding/presentation/screens/business_setup_screen.dart';
@@ -40,7 +40,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/home',
-                builder: (context, state) => const PlaceholderHomeScreen(),
+                builder: (context, state) => const HomeScreen(),
               ),
             ],
           ),

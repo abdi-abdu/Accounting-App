@@ -520,4 +520,18 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get loadingMessage => 'Fe\'aa jira...';
+
+  @override
+  String homeGreeting(String name) {
+    return 'Akkam, $name';
+  }
+
+  @override
+  String get homeRoleOwner => 'Abbaa';
+
+  @override
+  String get homeRoleStaff => 'Hojjetaa';
+
+  @override
+  String get homeQuickActions => 'Gocha saffisaa';
 }

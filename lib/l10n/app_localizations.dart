@@ -1041,6 +1041,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Loading...'**
   String get loadingMessage;
+
+  /// Greeting on the home screen
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, {name}'**
+  String homeGreeting(String name);
+
+  /// No description provided for @homeRoleOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get homeRoleOwner;
+
+  /// No description provided for @homeRoleStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff'**
+  String get homeRoleStaff;
+
+  /// No description provided for @homeQuickActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick actions'**
+  String get homeQuickActions;
 }
 
 class _AppLocalizationsDelegate

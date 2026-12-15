@@ -167,5 +167,22 @@
   "retry": "Irra deebi'ii yaali",
   "emptyStateNoData": "Odeeffannoon amma hin jiru",
   "errorViewMessage": "Dogoggorri uumame",
-  "loadingMessage": "Fe'aa jira..."
+  "loadingMessage": "Fe'aa jira...",
+
+  "homeGreeting": "Akkam, {name}",
+  "@homeGreeting": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "homeRoleOwner": "Abbaa",
+  "@homeRoleOwner": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "homeRoleStaff": "Hojjetaa",
+  "@homeRoleStaff": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "homeQuickActions": "Gocha saffisaa",
+  "@homeQuickActions": {
+    "description": "Best-effort translation, needs native-speaker review"
+  }
 }

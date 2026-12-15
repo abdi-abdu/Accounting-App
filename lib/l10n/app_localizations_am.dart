@@ -510,4 +510,18 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get loadingMessage => 'በመጫን ላይ...';
+
+  @override
+  String homeGreeting(String name) {
+    return 'ሰላም፣ $name';
+  }
+
+  @override
+  String get homeRoleOwner => 'ባለቤት';
+
+  @override
+  String get homeRoleStaff => 'ሰራተኛ';
+
+  @override
+  String get homeQuickActions => 'ፈጣን እርምጃዎች';
 }

@@ -212,5 +212,14 @@
   "retry": "Retry",
   "emptyStateNoData": "No data yet",
   "errorViewMessage": "Something went wrong",
-  "loadingMessage": "Loading..."
+  "loadingMessage": "Loading...",
+
+  "homeGreeting": "Hello, {name}",
+  "@homeGreeting": {
+    "description": "Greeting on the home screen",
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "homeRoleOwner": "Owner",
+  "homeRoleStaff": "Staff",
+  "homeQuickActions": "Quick actions"
 }

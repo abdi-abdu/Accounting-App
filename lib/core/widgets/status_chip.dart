@@ -4,6 +4,7 @@ import '../theme/app_tokens.dart';
 
 /// Status chip with variants: ok, warning, danger, neutral.
 /// Each variant has an icon so color is never the only signal.
+/// An optional custom icon can be provided to override the default.
 enum StatusVariant { ok, warning, danger, neutral }
 
 class StatusChip extends StatelessWidget {
@@ -11,10 +12,12 @@ class StatusChip extends StatelessWidget {
     super.key,
     required this.label,
     required this.variant,
+    this.icon,
   });
 
   final String label;
   final StatusVariant variant;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +25,7 @@ class StatusChip extends StatelessWidget {
 
     return Chip(
       avatar: Icon(
-        config.icon,
+        icon ?? config.icon,
         size: 16,
         color: config.color,
       ),

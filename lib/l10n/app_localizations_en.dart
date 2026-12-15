@@ -513,4 +513,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loadingMessage => 'Loading...';
+
+  @override
+  String homeGreeting(String name) {
+    return 'Hello, $name';
+  }
+
+  @override
+  String get homeRoleOwner => 'Owner';
+
+  @override
+  String get homeRoleStaff => 'Staff';
+
+  @override
+  String get homeQuickActions => 'Quick actions';
 }
