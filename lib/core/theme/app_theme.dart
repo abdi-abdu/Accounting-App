@@ -16,7 +16,7 @@ class AppTheme {
         useMaterial3: true,
 
         // Explicit color scheme from tokens (not fromSeed)
-        colorScheme: ColorScheme.light(
+        colorScheme: const ColorScheme.light(
           primary: AppTokens.primaryTeal,
           primaryContainer: AppTokens.primaryContainer,
           onPrimary: Colors.white,

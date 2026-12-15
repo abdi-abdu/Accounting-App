@@ -1,0 +1,79 @@
+import 'package:flutter/material.dart';
+
+import '../theme/app_tokens.dart';
+
+/// List row card: rounded row with leading slot, title, subtitle, trailing.
+/// Minimum height 64dp, entire row tappable with at least 48dp touch target.
+class ListRowCard extends StatelessWidget {
+  const ListRowCard({
+    super.key,
+    this.leading,
+    required this.title,
+    this.subtitle,
+    this.trailing,
+    this.onTap,
+  });
+
+  final Widget? leading;
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Card(
+      margin: const EdgeInsets.symmetric(
+        horizontal: AppTokens.spacing16,
+        vertical: AppTokens.spacing4,
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppTokens.radiusCard),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: AppTokens.minListRowHeight,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(AppTokens.spacing16),
+            child: Row(
+              children: [
+                if (leading != null) ...[
+                  leading!,
+                  const SizedBox(width: AppTokens.spacing16),
+                ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        title,
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      if (subtitle != null) ...[
+                        const SizedBox(height: AppTokens.spacing4),
+                        Text(
+                          subtitle!,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: AppTokens.textMuted,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                if (trailing != null) ...[
+                  const SizedBox(width: AppTokens.spacing16),
+                  trailing!,
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

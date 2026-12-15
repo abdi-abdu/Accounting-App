@@ -119,7 +119,7 @@ class _OfflineBanner extends StatelessWidget {
       color: AppTokens.warning.withValues(alpha: 0.1),
       child: Row(
         children: [
-          Icon(
+          const Icon(
             Icons.cloud_off_outlined,
             size: 16,
             color: AppTokens.warning,
