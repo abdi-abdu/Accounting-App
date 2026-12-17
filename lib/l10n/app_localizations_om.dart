@@ -347,6 +347,9 @@ class AppLocalizationsOm extends AppLocalizations {
       'Gatiin neegatiivii ta\'uu hin danda\'u.';
 
   @override
+  String get itemErrorPriceZero => 'Gatiin zeeroo ol ta\'uu qaba.';
+
+  @override
   String get itemErrorThresholdInvalid => 'Maaloo daangaa sirrii galchi.';
 
   @override
@@ -359,6 +362,29 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get itemsNavLabel => 'Meeshaalee';
+
+  @override
+  String get itemsLoadingMessage => 'Meeshaalee fe\'aa jira...';
+
+  @override
+  String get itemsErrorMessage => 'Meeshaalee fe\'uun hin milkoofne';
+
+  @override
+  String get itemsEmptyOwner => 'Hanga ammaa meeshaaleen hin jiran';
+
+  @override
+  String get itemsEmptyOwnerMessage =>
+      'Meeshaa kee jalqabaa dabaluun inveentarii kee ijaaruu jalqabi';
+
+  @override
+  String get itemsEmptyStaff => 'Hanga ammaa meeshaaleen hin jiran';
+
+  @override
+  String get itemsEmptyStaffMessage =>
+      'Meeshaaleen yommuu dabalamaniitti asitti mul\'atu';
+
+  @override
+  String get itemsRetryButton => 'Irra deebi\'ii yaali';
 
   @override
   String get stockTitle => 'Kuusaa';

@@ -141,13 +141,15 @@ class ItemFormValidator {
       unitError = l10n('itemErrorUnitEmpty');
     }
 
-    // Price: must parse successfully and not be negative
+    // Price: must parse successfully, not be negative, and not be zero
     Money? sellingPrice;
     final priceParseResult = Money.parse(state.sellingPriceText);
     switch (priceParseResult) {
       case MoneyParseSuccess(:final value):
         if (value.isNegative) {
           priceError = l10n('itemErrorPriceNegative');
+        } else if (value.isZero) {
+          priceError = l10n('itemErrorPriceZero');
         } else {
           sellingPrice = value;
         }

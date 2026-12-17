@@ -52,6 +52,8 @@ class ListRowCard extends StatelessWidget {
                       Text(
                         title,
                         style: theme.textTheme.titleMedium,
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 2,
                       ),
                       if (subtitle != null) ...[
                         const SizedBox(height: AppTokens.spacing4),
@@ -60,6 +62,7 @@ class ListRowCard extends StatelessWidget {
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: AppTokens.textMuted,
                           ),
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ],
@@ -67,7 +70,9 @@ class ListRowCard extends StatelessWidget {
                 ),
                 if (trailing != null) ...[
                   const SizedBox(width: AppTokens.spacing16),
-                  trailing!,
+                  Flexible(
+                    child: trailing!,
+                  ),
                 ],
               ],
             ),

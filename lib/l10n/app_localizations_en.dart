@@ -345,6 +345,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get itemErrorPriceNegative => 'Price cannot be negative.';
 
   @override
+  String get itemErrorPriceZero => 'Price must be greater than zero.';
+
+  @override
   String get itemErrorThresholdInvalid => 'Please enter a valid threshold.';
 
   @override
@@ -356,6 +359,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get itemsNavLabel => 'Items';
+
+  @override
+  String get itemsLoadingMessage => 'Loading items...';
+
+  @override
+  String get itemsErrorMessage => 'Failed to load items';
+
+  @override
+  String get itemsEmptyOwner => 'No items yet';
+
+  @override
+  String get itemsEmptyOwnerMessage =>
+      'Start building your inventory by adding your first item';
+
+  @override
+  String get itemsEmptyStaff => 'No items yet';
+
+  @override
+  String get itemsEmptyStaffMessage =>
+      'Items will appear here once they are added';
+
+  @override
+  String get itemsRetryButton => 'Retry';
 
   @override
   String get stockTitle => 'Stock';

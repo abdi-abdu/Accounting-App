@@ -343,6 +343,9 @@ class AppLocalizationsAm extends AppLocalizations {
   String get itemErrorPriceNegative => 'ዋጋ አሉታዊ ሊሆን አይችልም።';
 
   @override
+  String get itemErrorPriceZero => 'ዋጋ ከዜሮ በላይ መሆን አለበት።';
+
+  @override
   String get itemErrorThresholdInvalid => 'እባክዎ ትክክለኛ ወሰን ያስገቡ።';
 
   @override
@@ -354,6 +357,28 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get itemsNavLabel => 'እቃዎች';
+
+  @override
+  String get itemsLoadingMessage => 'እቃዎች በመጫን ላይ...';
+
+  @override
+  String get itemsErrorMessage => 'እቃዎችን መጫን አልተሳካም';
+
+  @override
+  String get itemsEmptyOwner => 'እስካሁን እቃዎች የሉም';
+
+  @override
+  String get itemsEmptyOwnerMessage =>
+      'የመጀመሪያውን እቃዎን በመጨመር የእቃ ዝርዝርዎን መገንባት ይጀምሩ';
+
+  @override
+  String get itemsEmptyStaff => 'እስካሁን እቃዎች የሉም';
+
+  @override
+  String get itemsEmptyStaffMessage => 'እቃዎች ሲጨመሩ እዚህ ይታያሉ';
+
+  @override
+  String get itemsRetryButton => 'እንደገና ሞክር';
 
   @override
   String get stockTitle => 'ክምችት';

@@ -718,6 +718,12 @@ abstract class AppLocalizations {
   /// **'Price cannot be negative.'**
   String get itemErrorPriceNegative;
 
+  /// No description provided for @itemErrorPriceZero.
+  ///
+  /// In en, this message translates to:
+  /// **'Price must be greater than zero.'**
+  String get itemErrorPriceZero;
+
   /// No description provided for @itemErrorThresholdInvalid.
   ///
   /// In en, this message translates to:
@@ -741,6 +747,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Items'**
   String get itemsNavLabel;
+
+  /// No description provided for @itemsLoadingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading items...'**
+  String get itemsLoadingMessage;
+
+  /// No description provided for @itemsErrorMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load items'**
+  String get itemsErrorMessage;
+
+  /// No description provided for @itemsEmptyOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'No items yet'**
+  String get itemsEmptyOwner;
+
+  /// No description provided for @itemsEmptyOwnerMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Start building your inventory by adding your first item'**
+  String get itemsEmptyOwnerMessage;
+
+  /// No description provided for @itemsEmptyStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'No items yet'**
+  String get itemsEmptyStaff;
+
+  /// No description provided for @itemsEmptyStaffMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Items will appear here once they are added'**
+  String get itemsEmptyStaffMessage;
+
+  /// No description provided for @itemsRetryButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get itemsRetryButton;
 
   /// No description provided for @stockTitle.
   ///

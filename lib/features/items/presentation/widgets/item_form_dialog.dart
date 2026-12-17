@@ -4,32 +4,103 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/auth/session_state.dart';
 import '../../../../core/localization/app_l10n_provider.dart';
+import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/widgets/app_form_dialog.dart';
 import '../../../categories/data/category_repository.dart';
 import '../../../categories/domain/category.dart';
 import '../../data/item_repository.dart';
 import '../../domain/units_of_measure.dart';
 import '../providers/item_form_controller.dart';
 
-/// Dialog for creating or editing an item (UC-05.1, UC-05.2).
+/// Show the item form dialog using AppFormDialog.
 ///
-/// If itemId is null, it's create mode. Otherwise, it's edit mode and the
-/// form loads the existing item's data on first build.
-class ItemFormDialog extends ConsumerStatefulWidget {
-  const ItemFormDialog({super.key, this.itemId});
+/// If itemId is null, it's create mode. Otherwise, it's edit mode.
+Future<void> showItemFormDialog(BuildContext context, {String? itemId}) {
+  // We need to capture l10n from the current context before showing the dialog
+  // because the dialog builder context may not have access to Riverpod providers
+  final container = ProviderScope.containerOf(context, listen: false);
+  final l10n = container.read(appL10nProvider);
+  
+  return AppFormDialog.showBuilder(
+    context: context,
+    titleBuilder: (context) {
+      return itemId != null ? l10n.itemEditTitle : l10n.itemAddTitle;
+    },
+    contentBuilder: (context) => _ItemFormContent(itemId: itemId),
+    actionsBuilder: (context) {
+      return [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.itemCancelButton),
+        ),
+        Consumer(
+          builder: (context, ref, _) {
+            return FilledButton(
+              onPressed: () => _handleSave(context, ref, l10n),
+              child: Text(l10n.itemSaveButton),
+            );
+          },
+        ),
+      ];
+    },
+  );
+}
+
+Future<void> _handleSave(BuildContext context, WidgetRef ref, dynamic l10n) async {
+  final controller = ref.read(itemFormControllerProvider.notifier);
+
+  // Validation + submit
+  final success = await controller.submit((key) {
+    // Localization lookup for validation errors
+    switch (key) {
+      case 'itemErrorNameEmpty':
+        return l10n.itemErrorNameEmpty;
+      case 'itemErrorNameTooLong':
+        return l10n.itemErrorNameTooLong;
+      case 'itemErrorCategoryNotSelected':
+        return l10n.itemErrorCategoryNotSelected;
+      case 'itemErrorCategoryMustBeActive':
+        return l10n.itemErrorCategoryMustBeActive;
+      case 'itemErrorUnitEmpty':
+        return l10n.itemErrorUnitEmpty;
+      case 'itemErrorPriceInvalid':
+        return l10n.itemErrorPriceInvalid;
+      case 'itemErrorPriceNegative':
+        return l10n.itemErrorPriceNegative;
+      case 'itemErrorPriceZero':
+        return l10n.itemErrorPriceZero;
+      case 'itemErrorThresholdInvalid':
+        return l10n.itemErrorThresholdInvalid;
+      case 'itemErrorThresholdNegative':
+        return l10n.itemErrorThresholdNegative;
+      case 'itemErrorThresholdFractional':
+        return l10n.itemErrorThresholdFractional;
+      default:
+        return '';
+    }
+  });
+
+  if (context.mounted && success) {
+    Navigator.of(context).pop();
+  }
+}
+
+/// Form content widget (stateful for text controllers).
+class _ItemFormContent extends ConsumerStatefulWidget {
+  const _ItemFormContent({this.itemId});
 
   final String? itemId;
 
   @override
-  ConsumerState<ItemFormDialog> createState() => _ItemFormDialogState();
+  ConsumerState<_ItemFormContent> createState() => _ItemFormContentState();
 }
 
-class _ItemFormDialogState extends ConsumerState<ItemFormDialog> {
+class _ItemFormContentState extends ConsumerState<_ItemFormContent> {
   late final TextEditingController _nameController;
   late final TextEditingController _unitController;
   late final TextEditingController _priceController;
   late final TextEditingController _thresholdController;
 
-  bool _isLoading = false;
   String? _selectedUnit; // null means "Other"
   bool _showCustomUnitField = false;
 
@@ -46,18 +117,18 @@ class _ItemFormDialogState extends ConsumerState<ItemFormDialog> {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         final profile = ref.read(currentProfileProvider).valueOrNull;
         if (profile?.businessId == null) return;
-        
+
         final item = await ref.read(itemRepositoryProvider).getItemById(
-          widget.itemId!,
-          profile!.businessId!,
-        );
+              widget.itemId!,
+              profile!.businessId!,
+            );
         if (item != null && mounted) {
           ref.read(itemFormControllerProvider.notifier).loadItem(item);
           final state = ref.read(itemFormControllerProvider);
           _nameController.text = state.name;
           _priceController.text = state.sellingPriceText;
           _thresholdController.text = state.reorderThresholdText;
-          
+
           // Check if the unit is a known one or custom
           if (KnownUnits.all.contains(state.unitOfMeasure)) {
             _selectedUnit = state.unitOfMeasure;
@@ -86,293 +157,286 @@ class _ItemFormDialogState extends ConsumerState<ItemFormDialog> {
   Widget build(BuildContext context) {
     final l10n = ref.watch(appL10nProvider);
     final formState = ref.watch(itemFormControllerProvider);
+    final theme = Theme.of(context);
     final categoriesAsync = ref.watch(_categoriesStreamProvider);
 
-    final isEditMode = widget.itemId != null;
-
-    return AlertDialog(
-      title: Text(isEditMode ? l10n.itemEditTitle : l10n.itemAddTitle),
-      content: SingleChildScrollView(
-        child: SizedBox(
-          width: 400,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Name
-              TextField(
-                controller: _nameController,
-                decoration: InputDecoration(
-                  labelText: l10n.itemNameLabel,
-                  hintText: l10n.itemNameHint,
-                  errorText: formState.nameError,
-                ),
-                onChanged: (value) =>
-                    ref.read(itemFormControllerProvider.notifier).setName(value),
-              ),
-              const SizedBox(height: 16),
-
-              // Category dropdown
-              categoriesAsync.when(
-                data: (allCategories) {
-                  final activeCategories = allCategories.where((cat) => cat.isActive).toList();
-                  
-                  if (activeCategories.isEmpty) {
-                    // No active categories - show message and "Create category" button
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        TextField(
-                          enabled: false,
-                          decoration: InputDecoration(
-                            labelText: l10n.itemCategoryLabel,
-                            hintText: l10n.itemNoCategoriesMessage,
-                            errorText: formState.categoryError,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          l10n.itemNoCategoriesHint,
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.error,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        FilledButton.icon(
-                          onPressed: () {
-                            Navigator.of(context).pop();
-                            context.push('/categories');
-                          },
-                          icon: const Icon(Icons.add),
-                          label: Text(l10n.itemCreateCategoryButton),
-                        ),
-                      ],
-                    );
-                  }
-                  
-                  // Find the currently selected category (may be inactive)
-                  Category? selectedCategory;
-                  if (formState.categoryId.isNotEmpty) {
-                    try {
-                      selectedCategory = allCategories.firstWhere(
-                        (cat) => cat.id == formState.categoryId,
-                      );
-                    } catch (_) {
-                      // Category not found (shouldn't happen, but handle gracefully)
-                      selectedCategory = null;
-                    }
-                  }
-                  
-                  final isSelectedCategoryInactive = 
-                      selectedCategory != null && !selectedCategory.isActive;
-                  
-                  // Dropdown items: active categories + currently selected if inactive
-                  final dropdownItems = <Category>[];
-                  if (isSelectedCategoryInactive) {
-                    dropdownItems.add(selectedCategory);
-                  }
-                  dropdownItems.addAll(activeCategories);
-                  
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      DropdownButtonFormField<String>(
-                        initialValue: formState.categoryId.isEmpty ? null : formState.categoryId,
-                        decoration: InputDecoration(
-                          labelText: l10n.itemCategoryLabel,
-                          errorText: formState.categoryError,
-                        ),
-                        hint: Text(l10n.itemCategoryHint),
-                        items: dropdownItems
-                            .map((cat) => DropdownMenuItem(
-                                  value: cat.id,
-                                  child: Row(
-                                    children: [
-                                      Text(
-                                        cat.name,
-                                        style: cat.isActive
-                                            ? null
-                                            : TextStyle(
-                                                color: Theme.of(context).disabledColor,
-                                              ),
-                                      ),
-                                      if (!cat.isActive) ...[
-                                        const SizedBox(width: 8),
-                                        Text(
-                                          l10n.itemCategoryInactiveLabel,
-                                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                            color: Theme.of(context).colorScheme.error,
-                                          ),
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                ))
-                            .toList(),
-                        onChanged: (value) {
-                          if (value != null) {
-                            ref.read(itemFormControllerProvider.notifier).setCategoryId(value);
-                          }
-                        },
-                      ),
-                      if (isSelectedCategoryInactive) ...[
-                        const SizedBox(height: 8),
-                        Text(
-                          l10n.itemCategoryInactiveCanMove,
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.secondary,
-                          ),
-                        ),
-                      ],
-                    ],
-                  );
-                },
-                loading: () => const LinearProgressIndicator(),
-                error: (err, __) => Text(
-                  l10n.itemCategoriesLoadError,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(vertical: AppTokens.spacing16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Name
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppTokens.spacing24),
+            child: TextField(
+              controller: _nameController,
+              decoration: InputDecoration(
+                labelText: l10n.itemNameLabel,
+                hintText: l10n.itemNameHint,
+                errorText: formState.nameError,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppTokens.radiusInput),
                 ),
               ),
-              const SizedBox(height: 16),
+              onChanged: (value) =>
+                  ref.read(itemFormControllerProvider.notifier).setName(value),
+            ),
+          ),
+          const SizedBox(height: AppTokens.spacing16),
 
-              // Unit of measure dropdown
-              DropdownButtonFormField<String?>(
-                initialValue: _selectedUnit,
-                decoration: InputDecoration(
-                  labelText: l10n.itemUnitOfMeasureLabel,
-                  errorText: formState.unitError,
-                ),
-                hint: Text(l10n.itemUnitOfMeasureHint),
-                items: [
-                  ...KnownUnits.all.map((unit) => DropdownMenuItem(
-                    value: unit,
-                    child: Text(unit),
-                  )),
-                  DropdownMenuItem(
-                    value: null, // null means "Other"
-                    child: Text(l10n.itemUnitOtherOption),
-                  ),
-                ],
-                onChanged: (value) {
-                  setState(() {
-                    _selectedUnit = value;
-                    _showCustomUnitField = value == null;
-                    if (value != null) {
-                      // Known unit selected
-                      ref.read(itemFormControllerProvider.notifier)
-                          .setUnitOfMeasure(value);
-                    }
-                  });
-                },
+          // Category dropdown
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppTokens.spacing24),
+            child: categoriesAsync.when(
+              data: (allCategories) {
+                return _buildCategoryField(context, l10n, theme, formState, allCategories);
+              },
+              loading: () => const LinearProgressIndicator(),
+              error: (err, __) => Text(
+                l10n.itemCategoriesLoadError,
+                style: const TextStyle(color: AppTokens.error),
               ),
-              
-              // Custom unit text field (shown only when "Other" is selected)
-              if (_showCustomUnitField) ...[
-                const SizedBox(height: 16),
-                TextField(
-                  controller: _unitController,
-                  decoration: InputDecoration(
-                    labelText: l10n.itemUnitCustomLabel,
-                    hintText: l10n.itemUnitCustomHint,
-                    errorText: formState.unitError,
-                  ),
-                  onChanged: (value) =>
-                      ref.read(itemFormControllerProvider.notifier).setUnitOfMeasure(value),
+            ),
+          ),
+          const SizedBox(height: AppTokens.spacing16),
+
+          // Unit of measure dropdown
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppTokens.spacing24),
+            child: DropdownButtonFormField<String?>(
+              key: ValueKey('unit_dropdown_$_selectedUnit'),
+              initialValue: _selectedUnit,
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: l10n.itemUnitOfMeasureLabel,
+                errorText: formState.unitError,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppTokens.radiusInput),
+                ),
+              ),
+              hint: Text(l10n.itemUnitOfMeasureHint),
+              items: [
+                ...KnownUnits.all.map((unit) => DropdownMenuItem(
+                      value: unit,
+                      child: Text(unit),
+                    )),
+                DropdownMenuItem(
+                  value: null, // null means "Other"
+                  child: Text(l10n.itemUnitOtherOption),
                 ),
               ],
-              const SizedBox(height: 16),
+              onChanged: (value) {
+                setState(() {
+                  _selectedUnit = value;
+                  _showCustomUnitField = value == null;
+                  if (value != null) {
+                    // Known unit selected
+                    ref
+                        .read(itemFormControllerProvider.notifier)
+                        .setUnitOfMeasure(value);
+                  }
+                });
+              },
+            ),
+          ),
 
-              // Selling price
-              TextField(
-                controller: _priceController,
+          // Custom unit text field (shown only when "Other" is selected)
+          if (_showCustomUnitField) ...[
+            const SizedBox(height: AppTokens.spacing16),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppTokens.spacing24),
+              child: TextField(
+                controller: _unitController,
                 decoration: InputDecoration(
-                  labelText: l10n.itemSellingPriceLabel(l10n.currencySymbol),
-                  hintText: l10n.itemSellingPriceHint,
-                  errorText: formState.priceError,
+                  labelText: l10n.itemUnitCustomLabel,
+                  hintText: l10n.itemUnitCustomHint,
+                  errorText: formState.unitError,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppTokens.radiusInput),
+                  ),
                 ),
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                onChanged: (value) =>
-                    ref.read(itemFormControllerProvider.notifier).setSellingPriceText(value),
-              ),
-              const SizedBox(height: 16),
-
-              // Reorder threshold
-              TextField(
-                controller: _thresholdController,
-                decoration: InputDecoration(
-                  labelText: l10n.itemReorderThresholdLabel,
-                  hintText: l10n.itemReorderThresholdHint,
-                  errorText: formState.thresholdError,
-                ),
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 onChanged: (value) => ref
                     .read(itemFormControllerProvider.notifier)
-                    .setReorderThresholdText(value),
+                    .setUnitOfMeasure(value),
               ),
-            ],
+            ),
+          ],
+          const SizedBox(height: AppTokens.spacing16),
+
+          // Selling price
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppTokens.spacing24),
+            child: TextField(
+              controller: _priceController,
+              decoration: InputDecoration(
+                labelText: l10n.itemSellingPriceLabel(l10n.currencySymbol),
+                hintText: l10n.itemSellingPriceHint,
+                errorText: formState.priceError,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppTokens.radiusInput),
+                ),
+              ),
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              onChanged: (value) => ref
+                  .read(itemFormControllerProvider.notifier)
+                  .setSellingPriceText(value),
+            ),
           ),
-        ),
+          const SizedBox(height: AppTokens.spacing16),
+
+          // Reorder threshold
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppTokens.spacing24),
+            child: TextField(
+              controller: _thresholdController,
+              decoration: InputDecoration(
+                labelText: l10n.itemReorderThresholdLabel,
+                hintText: l10n.itemReorderThresholdHint,
+                errorText: formState.thresholdError,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppTokens.radiusInput),
+                ),
+              ),
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              onChanged: (value) => ref
+                  .read(itemFormControllerProvider.notifier)
+                  .setReorderThresholdText(value),
+            ),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
-          child: Text(l10n.itemCancelButton),
-        ),
-        FilledButton(
-          onPressed: _isLoading ? null : _handleSave,
-          child: _isLoading
-              ? const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : Text(l10n.itemSaveButton),
-        ),
-      ],
     );
   }
 
-  Future<void> _handleSave() async {
-    setState(() => _isLoading = true);
+  Widget _buildCategoryField(
+    BuildContext context,
+    dynamic l10n,
+    ThemeData theme,
+    dynamic formState,
+    List<Category> allCategories,
+  ) {
+    final activeCategories =
+        allCategories.where((cat) => cat.isActive).toList();
 
-    final l10n = ref.read(appL10nProvider);
-    final controller = ref.read(itemFormControllerProvider.notifier);
+    if (activeCategories.isEmpty) {
+      // No active categories - show message and "Create category" button
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            enabled: false,
+            decoration: InputDecoration(
+              labelText: l10n.itemCategoryLabel,
+              hintText: l10n.itemNoCategoriesMessage,
+              errorText: formState.categoryError,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppTokens.radiusInput),
+              ),
+            ),
+          ),
+          const SizedBox(height: AppTokens.spacing8),
+          Text(
+            l10n.itemNoCategoriesHint,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: AppTokens.error,
+            ),
+          ),
+          const SizedBox(height: AppTokens.spacing8),
+          FilledButton.icon(
+            onPressed: () {
+              Navigator.of(context).pop();
+              context.push('/categories');
+            },
+            icon: const Icon(Icons.add),
+            label: Text(l10n.itemCreateCategoryButton),
+          ),
+        ],
+      );
+    }
 
-    // Validation + submit
-    final success = await controller.submit((key) {
-      // Localization lookup for validation errors
-      switch (key) {
-        case 'itemErrorNameEmpty':
-          return l10n.itemErrorNameEmpty;
-        case 'itemErrorNameTooLong':
-          return l10n.itemErrorNameTooLong;
-        case 'itemErrorCategoryNotSelected':
-          return l10n.itemErrorCategoryNotSelected;
-        case 'itemErrorCategoryMustBeActive':
-          return l10n.itemErrorCategoryMustBeActive;
-        case 'itemErrorUnitEmpty':
-          return l10n.itemErrorUnitEmpty;
-        case 'itemErrorPriceInvalid':
-          return l10n.itemErrorPriceInvalid;
-        case 'itemErrorPriceNegative':
-          return l10n.itemErrorPriceNegative;
-        case 'itemErrorThresholdInvalid':
-          return l10n.itemErrorThresholdInvalid;
-        case 'itemErrorThresholdNegative':
-          return l10n.itemErrorThresholdNegative;
-        case 'itemErrorThresholdFractional':
-          return l10n.itemErrorThresholdFractional;
-        default:
-          return '';
-      }
-    });
-
-    if (mounted) {
-      setState(() => _isLoading = false);
-      if (success) {
-        Navigator.of(context).pop();
+    // Find the currently selected category (may be inactive)
+    Category? selectedCategory;
+    if (formState.categoryId.isNotEmpty) {
+      try {
+        selectedCategory = allCategories.firstWhere(
+          (cat) => cat.id == formState.categoryId,
+        );
+      } catch (_) {
+        // Category not found (shouldn't happen, but handle gracefully)
+        selectedCategory = null;
       }
     }
+
+    final isSelectedCategoryInactive =
+        selectedCategory != null && !selectedCategory.isActive;
+
+    // Dropdown items: active categories + currently selected if inactive
+    final dropdownItems = <Category>[];
+    if (isSelectedCategoryInactive) {
+      dropdownItems.add(selectedCategory);
+    }
+    dropdownItems.addAll(activeCategories);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DropdownButtonFormField<String>(
+          key: ValueKey('category_dropdown_${formState.categoryId}'),
+          initialValue: formState.categoryId.isEmpty ? null : formState.categoryId,
+          isExpanded: true,
+          decoration: InputDecoration(
+            labelText: l10n.itemCategoryLabel,
+            errorText: formState.categoryError,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(AppTokens.radiusInput),
+            ),
+          ),
+          hint: Text(l10n.itemCategoryHint),
+          items: dropdownItems
+              .map((cat) => DropdownMenuItem(
+                    value: cat.id,
+                    child: cat.isActive
+                        ? Text(cat.name)
+                        : Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: cat.name,
+                                  style: const TextStyle(
+                                    color: AppTokens.textMuted,
+                                  ),
+                                ),
+                                TextSpan(
+                                  text: ' ${l10n.itemCategoryInactiveLabel}',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: AppTokens.error,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                  ))
+              .toList(),
+          onChanged: (value) {
+            if (value != null) {
+              ref
+                  .read(itemFormControllerProvider.notifier)
+                  .setCategoryId(value);
+            }
+          },
+        ),
+        if (isSelectedCategoryInactive) ...[
+          const SizedBox(height: AppTokens.spacing8),
+          Text(
+            l10n.itemCategoryInactiveCanMove,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: AppTokens.accentAmber,
+            ),
+          ),
+        ],
+      ],
+    );
   }
 }
 
@@ -383,5 +447,7 @@ final _categoriesStreamProvider = StreamProvider.autoDispose((ref) {
   }
   // Always watch all categories (including inactive) so items with inactive
   // categories can still display their category name in the form.
-  return ref.watch(categoryRepositoryProvider).watchAllCategories(profile!.businessId!);
+  return ref
+      .watch(categoryRepositoryProvider)
+      .watchAllCategories(profile!.businessId!);
 });

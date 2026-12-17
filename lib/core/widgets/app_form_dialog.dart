@@ -9,7 +9,7 @@ import '../theme/app_tokens.dart';
 class AppFormDialog {
   AppFormDialog._();
 
-  /// Show an adaptive form dialog.
+  /// Show an adaptive form dialog with static content.
   /// 
   /// [title]: Dialog/screen title
   /// [content]: Form content (should be scrollable if needed)
@@ -42,6 +42,47 @@ class AppFormDialog {
           title: title,
           content: content,
           actions: actions,
+        ),
+      );
+    }
+  }
+
+  /// Show an adaptive form dialog with builder pattern for stateful forms.
+  /// 
+  /// [titleBuilder]: Builder for dialog/screen title
+  /// [contentBuilder]: Builder for form content
+  /// [actionsBuilder]: Builder for action buttons
+  /// 
+  /// Builders receive the form context, allowing access to inherited widgets
+  /// (like Riverpod providers) in the form's subtree.
+  static Future<T?> showBuilder<T>({
+    required BuildContext context,
+    required String Function(BuildContext) titleBuilder,
+    required Widget Function(BuildContext) contentBuilder,
+    required List<Widget> Function(BuildContext) actionsBuilder,
+  }) {
+    final isCompact = context.isCompact;
+
+    if (isCompact) {
+      // Full screen on compact widths
+      return Navigator.of(context).push<T>(
+        MaterialPageRoute(
+          builder: (context) => _FullScreenFormBuilder(
+            titleBuilder: titleBuilder,
+            contentBuilder: contentBuilder,
+            actionsBuilder: actionsBuilder,
+          ),
+          fullscreenDialog: true,
+        ),
+      );
+    } else {
+      // Centered dialog on wider screens
+      return showDialog<T>(
+        context: context,
+        builder: (context) => _DialogFormBuilder(
+          titleBuilder: titleBuilder,
+          contentBuilder: contentBuilder,
+          actionsBuilder: actionsBuilder,
         ),
       );
     }
@@ -114,6 +155,123 @@ class _DialogForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return Dialog(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          maxWidth: AppTokens.maxDialogWidth,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(AppTokens.spacing24),
+              child: Text(
+                title,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+            ),
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppTokens.spacing24,
+                ),
+                child: content,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(AppTokens.spacing16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: actions
+                    .map((action) => Padding(
+                          padding: const EdgeInsets.only(left: AppTokens.spacing8),
+                          child: action,
+                        ))
+                    .toList(),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Full-screen form for compact widths with builder pattern
+class _FullScreenFormBuilder extends StatelessWidget {
+  const _FullScreenFormBuilder({
+    required this.titleBuilder,
+    required this.contentBuilder,
+    required this.actionsBuilder,
+  });
+
+  final String Function(BuildContext) titleBuilder;
+  final Widget Function(BuildContext) contentBuilder;
+  final List<Widget> Function(BuildContext) actionsBuilder;
+
+  @override
+  Widget build(BuildContext context) {
+    final title = titleBuilder(context);
+    final content = contentBuilder(context);
+    final actions = actionsBuilder(context);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(title),
+      ),
+      body: Column(
+        children: [
+          Expanded(child: content),
+          // Sticky bottom action row
+          Container(
+            decoration: const BoxDecoration(
+              color: AppTokens.cardBackground,
+              border: Border(
+                top: BorderSide(
+                  color: AppTokens.cardOutline,
+                  width: 1,
+                ),
+              ),
+            ),
+            padding: const EdgeInsets.all(AppTokens.spacing16),
+            child: SafeArea(
+              top: false,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: actions
+                    .map((action) => Padding(
+                          padding: const EdgeInsets.only(left: AppTokens.spacing8),
+                          child: action,
+                        ))
+                    .toList(),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Dialog form for wider screens with builder pattern
+class _DialogFormBuilder extends StatelessWidget {
+  const _DialogFormBuilder({
+    required this.titleBuilder,
+    required this.contentBuilder,
+    required this.actionsBuilder,
+  });
+
+  final String Function(BuildContext) titleBuilder;
+  final Widget Function(BuildContext) contentBuilder;
+  final List<Widget> Function(BuildContext) actionsBuilder;
+
+  @override
+  Widget build(BuildContext context) {
+    final title = titleBuilder(context);
+    final content = contentBuilder(context);
+    final actions = actionsBuilder(context);
+
     return Dialog(
       child: ConstrainedBox(
         constraints: const BoxConstraints(
