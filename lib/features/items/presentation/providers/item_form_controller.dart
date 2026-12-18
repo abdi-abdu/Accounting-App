@@ -53,24 +53,28 @@ class ItemFormController extends StateNotifier<ItemFormState> {
     final profile = _ref.read(currentProfileProvider).valueOrNull;
     if (profile?.businessId == null) return false;
 
-    // Fetch the selected category to check if it's active
-    final selectedCategory = await _categoryRepository.getCategoryById(
-      state.categoryId,
-      profile!.businessId!,
-    );
+    final businessId = profile!.businessId!;
 
-    if (selectedCategory == null) {
-      // Category doesn't exist - shouldn't happen in normal flow
-      state = state.copyWith(
-        categoryError: l10n('itemErrorCategoryNotSelected'),
+    // Fetch the selected category to check if it's active (only if a category was selected)
+    bool selectedCategoryIsActive = true;
+    if (state.categoryId.isNotEmpty) {
+      final selectedCategory = await _categoryRepository.getCategoryById(
+        state.categoryId,
+        businessId,
       );
-      return false;
+
+      if (selectedCategory == null) {
+        // Category doesn't exist - shouldn't happen in normal flow, but treat as validation error
+        selectedCategoryIsActive = false; // Will be caught by validation
+      } else {
+        selectedCategoryIsActive = selectedCategory.isActive;
+      }
     }
 
     final validationResult = ItemFormValidator.validate(
       state,
       l10n,
-      selectedCategoryIsActive: selectedCategory.isActive,
+      selectedCategoryIsActive: selectedCategoryIsActive,
     );
 
     switch (validationResult) {
@@ -88,7 +92,7 @@ class ItemFormController extends StateNotifier<ItemFormState> {
         if (state.id == null) {
           // Create
           await _repository.createItem(
-            businessId: profile.businessId!,
+            businessId: businessId,
             categoryId: categoryId,
             name: name,
             unitOfMeasure: unitOfMeasure,
@@ -99,7 +103,7 @@ class ItemFormController extends StateNotifier<ItemFormState> {
           // Update
           await _repository.updateItem(
             id: state.id!,
-            businessId: profile.businessId!,
+            businessId: businessId,
             categoryId: categoryId,
             name: name,
             unitOfMeasure: unitOfMeasure,

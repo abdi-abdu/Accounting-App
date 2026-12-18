@@ -36,6 +36,7 @@ Future<void> showItemFormDialog(BuildContext context, {String? itemId}) {
         Consumer(
           builder: (context, ref, _) {
             return FilledButton(
+              key: const Key('item_save_button'),
               onPressed: () => _handleSave(context, ref, l10n),
               child: Text(l10n.itemSaveButton),
             );
@@ -170,6 +171,7 @@ class _ItemFormContentState extends ConsumerState<_ItemFormContent> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppTokens.spacing24),
             child: TextField(
+              key: const Key('item_name_field'),
               controller: _nameController,
               decoration: InputDecoration(
                 labelText: l10n.itemNameLabel,
@@ -205,7 +207,7 @@ class _ItemFormContentState extends ConsumerState<_ItemFormContent> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppTokens.spacing24),
             child: DropdownButtonFormField<String?>(
-              key: ValueKey('unit_dropdown_$_selectedUnit'),
+              key: const Key('item_unit_field'),
               initialValue: _selectedUnit,
               isExpanded: true,
               decoration: InputDecoration(
@@ -247,6 +249,7 @@ class _ItemFormContentState extends ConsumerState<_ItemFormContent> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppTokens.spacing24),
               child: TextField(
+                key: const Key('item_custom_unit_field'),
                 controller: _unitController,
                 decoration: InputDecoration(
                   labelText: l10n.itemUnitCustomLabel,
@@ -268,6 +271,7 @@ class _ItemFormContentState extends ConsumerState<_ItemFormContent> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppTokens.spacing24),
             child: TextField(
+              key: const Key('item_price_field'),
               controller: _priceController,
               decoration: InputDecoration(
                 labelText: l10n.itemSellingPriceLabel(l10n.currencySymbol),
@@ -289,6 +293,7 @@ class _ItemFormContentState extends ConsumerState<_ItemFormContent> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppTokens.spacing24),
             child: TextField(
+              key: const Key('item_threshold_field'),
               controller: _thresholdController,
               decoration: InputDecoration(
                 labelText: l10n.itemReorderThresholdLabel,
@@ -382,7 +387,7 @@ class _ItemFormContentState extends ConsumerState<_ItemFormContent> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         DropdownButtonFormField<String>(
-          key: ValueKey('category_dropdown_${formState.categoryId}'),
+          key: const Key('item_category_field'),
           initialValue: formState.categoryId.isEmpty ? null : formState.categoryId,
           isExpanded: true,
           decoration: InputDecoration(
