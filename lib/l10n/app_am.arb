@@ -137,6 +137,12 @@
   "@itemsRetryButton": {"description": "Best-effort translation - needs native speaker review"},
   "itemNoCategoryLabel": "ምድብ የለም",
   "@itemNoCategoryLabel": {"description": "Best-effort translation - needs native speaker review"},
+  "itemsActiveHeading": "ንቁ እቃዎች ({count})",
+  "@itemsActiveHeading": {"description": "Best-effort translation - needs native speaker review"},
+  "itemsInactiveHeading": "የተቦዘኑ እቃዎች ({count})",
+  "@itemsInactiveHeading": {"description": "Best-effort translation - needs native speaker review"},
+  "itemsNoInactiveNote": "የተቦዘኑ እቃዎች የሉም",
+  "@itemsNoInactiveNote": {"description": "Best-effort translation - needs native speaker review"},
 
   "stockTitle": "ክምችት",
   "stockEmpty": "እስካሁን እቃዎች የሉም። በመጀመሪያ እቃዎችን ያክሉ።",

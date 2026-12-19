@@ -408,6 +408,19 @@ class AppLocalizationsAm extends AppLocalizations {
   String get itemNoCategoryLabel => 'ምድብ የለም';
 
   @override
+  String itemsActiveHeading(int count) {
+    return 'ንቁ እቃዎች ($count)';
+  }
+
+  @override
+  String itemsInactiveHeading(int count) {
+    return 'የተቦዘኑ እቃዎች ($count)';
+  }
+
+  @override
+  String get itemsNoInactiveNote => 'የተቦዘኑ እቃዎች የሉም';
+
+  @override
   String get stockTitle => 'ክምችት';
 
   @override

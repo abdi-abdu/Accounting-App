@@ -5,12 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/auth/session_state.dart';
 import '../../../../core/localization/app_l10n_provider.dart';
 import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/widgets/back_button.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/item_avatar.dart';
 import '../../../../core/widgets/list_row_card.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../../../../core/widgets/status_chip.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared_models/user_role.dart';
 import '../../../categories/data/category_repository.dart';
 import '../../../categories/domain/category.dart';
@@ -76,6 +78,7 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const AppBackButton(),
         automaticallyImplyLeading: false,
         title: Text(l10n.itemsTitle),
         actions: [
@@ -117,6 +120,7 @@ class _ItemsScreenState extends ConsumerState<ItemsScreen> {
           return _ItemsList(
             items: items,
             isOwner: isOwner,
+            showInactive: _showInactive,
             onItemTap: (itemId) => _showEditDialog(context, itemId),
             onAddTap: () => _showAddDialog(context),
           );
@@ -156,12 +160,14 @@ class _ItemsList extends ConsumerWidget {
   const _ItemsList({
     required this.items,
     required this.isOwner,
+    required this.showInactive,
     required this.onItemTap,
     required this.onAddTap,
   });
 
   final List<Item> items;
   final bool isOwner;
+  final bool showInactive;
   final void Function(String itemId) onItemTap;
   final VoidCallback onAddTap;
 
@@ -169,6 +175,7 @@ class _ItemsList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = ref.watch(appL10nProvider);
     final categoriesAsync = ref.watch(_categoriesStreamProvider);
+    final theme = Theme.of(context);
 
     // Build category map (may be empty or still loading - that's OK)
     final categoryMap = <String, String>{};
@@ -182,58 +189,130 @@ class _ItemsList extends ConsumerWidget {
       debugPrint('[items] list: ${items.length} from db, ${items.length} shown');
     }
 
+    // Sort items by name
+    final sortedItems = List<Item>.from(items)
+      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+
+    // If showInactive is true, group by active/inactive with headings
+    if (showInactive) {
+      final activeItems = sortedItems.where((item) => item.isActive).toList();
+      final inactiveItems = sortedItems.where((item) => !item.isActive).toList();
+
+      return ListView(
+        padding: EdgeInsets.only(
+          top: AppTokens.spacing8,
+          bottom: isOwner ? 80.0 : AppTokens.spacing16,
+        ),
+        children: [
+          // Active items section
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppTokens.spacing16,
+              vertical: AppTokens.spacing8,
+            ),
+            child: Text(
+              l10n.itemsActiveHeading(activeItems.length),
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          ...activeItems.map((item) => _buildItemRow(context, ref, item, categoryMap, l10n, theme)),
+
+          // Inactive items section
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppTokens.spacing16,
+              vertical: AppTokens.spacing8,
+            ),
+            child: Text(
+              l10n.itemsInactiveHeading(inactiveItems.length),
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          if (inactiveItems.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppTokens.spacing16,
+                vertical: AppTokens.spacing8,
+              ),
+              child: Text(
+                l10n.itemsNoInactiveNote,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.textTheme.bodySmall?.color,
+                ),
+              ),
+            )
+          else
+            ...inactiveItems.map((item) => _buildItemRow(context, ref, item, categoryMap, l10n, theme)),
+        ],
+      );
+    }
+
+    // showInactive is false: show items without headings
     return ListView.builder(
       padding: EdgeInsets.only(
         top: AppTokens.spacing8,
         bottom: isOwner ? 80.0 : AppTokens.spacing16,
       ),
-      itemCount: items.length,
+      itemCount: sortedItems.length,
       itemBuilder: (context, index) {
-        final item = items[index];
-        final categoryName = categoryMap[item.categoryId] ?? l10n.itemNoCategoryLabel;
-        
-        // Grey out inactive items
-        final textColor = item.isActive ? null : Theme.of(context).disabledColor;
-        final subtitleStyle = item.isActive 
-            ? null 
-            : TextStyle(color: Theme.of(context).disabledColor);
+        final item = sortedItems[index];
+        return _buildItemRow(context, ref, item, categoryMap, l10n, theme);
+      },
+    );
+  }
 
-        return ListRowCard(
-          leading: ItemAvatar(name: item.name),
-          title: item.name,
-          titleStyle: TextStyle(color: textColor),
-          subtitle: '$categoryName, ${item.unitOfMeasure}',
-          subtitleStyle: subtitleStyle,
-          trailing: item.isActive
-              ? Text(
-                  '${item.sellingPrice.toDisplayString()} ${l10n.currencySymbol}',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: AppTokens.primaryTeal,
-                      ),
-                )
-              : (isOwner
-                  ? Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        StatusChip(
-                          label: l10n.itemInactiveLabel,
-                          variant: StatusVariant.neutral,
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.restart_alt),
-                          tooltip: l10n.itemReactivateTitle,
-                          onPressed: () => _showReactivateDialog(context, ref, item),
-                        ),
-                      ],
-                    )
-                  : StatusChip(
+  Widget _buildItemRow(
+    BuildContext context,
+    WidgetRef ref,
+    Item item,
+    Map<String, String> categoryMap,
+    AppLocalizations l10n,
+    ThemeData theme,
+  ) {
+    final categoryName = categoryMap[item.categoryId] ?? l10n.itemNoCategoryLabel;
+
+    // Grey out inactive items
+    final textColor = item.isActive ? null : theme.disabledColor;
+    final subtitleStyle = item.isActive ? null : TextStyle(color: theme.disabledColor);
+
+    return ListRowCard(
+      leading: ItemAvatar(name: item.name),
+      title: item.name,
+      titleStyle: TextStyle(color: textColor),
+      subtitle: '$categoryName, ${item.unitOfMeasure}',
+      subtitleStyle: subtitleStyle,
+      trailing: item.isActive
+          ? Text(
+              '${item.sellingPrice.toDisplayString()} ${l10n.currencySymbol}',
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: AppTokens.primaryTeal,
+              ),
+            )
+          : (isOwner
+              ? Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    StatusChip(
                       label: l10n.itemInactiveLabel,
                       variant: StatusVariant.neutral,
-                    )),
-          onTap: (isOwner && item.isActive) ? () => onItemTap(item.id) : null,
-        );
-      },
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.restart_alt),
+                      tooltip: l10n.itemReactivateTitle,
+                      onPressed: () => _showReactivateDialog(context, ref, item),
+                    ),
+                  ],
+                )
+              : StatusChip(
+                  label: l10n.itemInactiveLabel,
+                  variant: StatusVariant.neutral,
+                )),
+      onTap: (isOwner && item.isActive) ? () => onItemTap(item.id) : null,
     );
   }
 

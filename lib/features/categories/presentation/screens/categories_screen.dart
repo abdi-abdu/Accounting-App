@@ -3,13 +3,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/auth/session_state.dart';
 import '../../../../core/localization/app_l10n_provider.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/back_button.dart';
+import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/error_view.dart';
+import '../../../../core/widgets/list_row_card.dart';
+import '../../../../core/widgets/loading_view.dart';
+import '../../../../core/widgets/status_chip.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared_models/user_role.dart';
 import '../../data/category_repository.dart';
 import '../../domain/category.dart';
 import '../../domain/category_rules.dart';
-import '../providers/categories_providers.dart';
 
 /// UC-04: Manage Item Categories.
 ///
@@ -33,17 +38,39 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
   @override
   void initState() {
     super.initState();
-    // Trigger server pull when the screen opens. The result is watched via
-    // categoryPullProvider — errors are silently swallowed in the repository.
-    ref.read(categoryPullProvider);
+    // Trigger server pull when the screen opens.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _pullFromServer();
+    });
+  }
+
+  Future<void> _pullFromServer() async {
+    final profile = ref.read(currentProfileProvider).valueOrNull;
+    if (profile?.businessId != null) {
+      await ref.read(categoryRepositoryProvider).pullFromServer(profile!.businessId!);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = ref.watch(appL10nProvider);
     final profileAsync = ref.watch(currentProfileProvider);
-    final businessId = profileAsync.valueOrNull?.businessId;
-    final isOwner = profileAsync.valueOrNull?.role == UserRole.owner;
+    final theme = Theme.of(context);
+    
+    // Show loading only while profile is loading
+    if (profileAsync.isLoading) {
+      return Scaffold(
+        appBar: AppBar(
+          leading: const AppBackButton(),
+          title: Text(l10n.categoriesTitle),
+        ),
+        body: LoadingView(message: l10n.categoriesTitle),
+      );
+    }
+
+    final profile = profileAsync.valueOrNull;
+    final isOwner = profile?.role == UserRole.owner;
+    final businessId = profile?.businessId;
 
     // Watch all categories (not filtered provider)
     final categoriesAsync = businessId == null
@@ -55,53 +82,61 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
         leading: const AppBackButton(),
         title: Text(l10n.categoriesTitle),
         actions: [
-          // Show inactive toggle
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: Row(
+          // Show inactive toggle - icon only on narrow screens
+          if (MediaQuery.of(context).size.width >= 400)
+            Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
                   l10n.categoryShowInactive,
-                  style: Theme.of(context).textTheme.bodyMedium,
+                  style: theme.textTheme.bodySmall,
                 ),
                 Switch(
                   value: _showInactive,
                   onChanged: (value) => setState(() => _showInactive = value),
                 ),
               ],
+            )
+          else
+            IconButton(
+              icon: Icon(_showInactive ? Icons.visibility_off : Icons.visibility),
+              tooltip: l10n.categoryShowInactive,
+              onPressed: () => setState(() => _showInactive = !_showInactive),
             ),
-          ),
         ],
       ),
       floatingActionButton: isOwner
-          ? FloatingActionButton(
-              tooltip: l10n.categoryAddButton,
+          ? FloatingActionButton.extended(
               onPressed: () => _showAddDialog(context),
-              child: const Icon(Icons.add),
+              icon: const Icon(Icons.add),
+              label: Text(l10n.categoryAddButton),
             )
           : null,
       body: categoriesAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, _) => Center(child: Text(err.toString())),
+        loading: () => LoadingView(message: l10n.categoriesTitle),
+        error: (err, _) => ErrorView(
+          message: err.toString(),
+          onRetry: () {
+            _pullFromServer();
+            if (businessId != null) {
+              ref.invalidate(_allCategoriesStreamProvider(businessId));
+            }
+          },
+          retryLabel: l10n.itemsRetryButton,
+        ),
         data: (allCategories) {
-          // Filter based on toggle
-          final displayedCategories = _showInactive
-              ? allCategories
-              : allCategories.where((c) => c.isActive).toList();
-
-          if (displayedCategories.isEmpty) {
-            return Center(child: Text(l10n.categoriesEmpty));
+          if (allCategories.isEmpty) {
+            return EmptyState(
+              icon: Icons.category_outlined,
+              title: isOwner ? l10n.categoriesEmpty : l10n.categoriesEmpty,
+              message: isOwner ? l10n.categoriesEmpty : l10n.categoriesEmpty,
+            );
           }
-          return ListView.builder(
-            itemCount: displayedCategories.length,
-            itemBuilder: (context, index) {
-              final category = displayedCategories[index];
-              return _CategoryTile(
-                category: category,
-                isOwner: isOwner,
-              );
-            },
+
+          return _CategoriesList(
+            categories: allCategories,
+            isOwner: isOwner,
+            showInactive: _showInactive,
           );
         },
       ),
@@ -120,11 +155,119 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
 }
 
 // -----------------------------------------------------------------------------
-// Category list tile
+// Categories list with section headings when show inactive is ON
 // -----------------------------------------------------------------------------
 
-class _CategoryTile extends ConsumerWidget {
-  const _CategoryTile({
+class _CategoriesList extends ConsumerWidget {
+  const _CategoriesList({
+    required this.categories,
+    required this.isOwner,
+    required this.showInactive,
+  });
+
+  final List<Category> categories;
+  final bool isOwner;
+  final bool showInactive;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = ref.watch(appL10nProvider);
+    final theme = Theme.of(context);
+
+    // Sort categories by name
+    final sortedCategories = List<Category>.from(categories)
+      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+
+    // If showInactive is true, group by active/inactive with headings
+    if (showInactive) {
+      final activeCategories = sortedCategories.where((c) => c.isActive).toList();
+      final inactiveCategories = sortedCategories.where((c) => !c.isActive).toList();
+
+      return ListView(
+        padding: EdgeInsets.only(
+          top: AppTokens.spacing8,
+          bottom: isOwner ? 80.0 : AppTokens.spacing16,
+        ),
+        children: [
+          // Active categories section
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppTokens.spacing16,
+              vertical: AppTokens.spacing8,
+            ),
+            child: Text(
+              l10n.itemsActiveHeading(activeCategories.length),
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          ...activeCategories.map((category) => _CategoryRow(
+                category: category,
+                isOwner: isOwner,
+              )),
+
+          // Inactive categories section
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppTokens.spacing16,
+              vertical: AppTokens.spacing8,
+            ),
+            child: Text(
+              l10n.itemsInactiveHeading(inactiveCategories.length),
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          if (inactiveCategories.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppTokens.spacing16,
+                vertical: AppTokens.spacing8,
+              ),
+              child: Text(
+                l10n.itemsNoInactiveNote,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.textTheme.bodySmall?.color,
+                ),
+              ),
+            )
+          else
+            ...inactiveCategories.map((category) => _CategoryRow(
+                  category: category,
+                  isOwner: isOwner,
+                )),
+        ],
+      );
+    }
+
+    // showInactive is false: show categories without headings, only active ones
+    final displayedCategories = sortedCategories.where((c) => c.isActive).toList();
+
+    return ListView.builder(
+      padding: EdgeInsets.only(
+        top: AppTokens.spacing8,
+        bottom: isOwner ? 80.0 : AppTokens.spacing16,
+      ),
+      itemCount: displayedCategories.length,
+      itemBuilder: (context, index) {
+        final category = displayedCategories[index];
+        return _CategoryRow(
+          category: category,
+          isOwner: isOwner,
+        );
+      },
+    );
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Category list row using ListRowCard
+// -----------------------------------------------------------------------------
+
+class _CategoryRow extends ConsumerWidget {
+  const _CategoryRow({
     required this.category,
     required this.isOwner,
   });
@@ -135,51 +278,64 @@ class _CategoryTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = ref.watch(appL10nProvider);
-    final textStyle = category.isActive
-        ? null
-        : TextStyle(color: Theme.of(context).disabledColor);
+    final theme = Theme.of(context);
 
-    return ListTile(
-      title: Row(
-        children: [
-          Expanded(
-            child: Text(
-              category.name,
-              style: textStyle,
-            ),
+    // Grey out inactive categories
+    final textColor = category.isActive ? null : theme.disabledColor;
+
+    // Letter avatar from category name
+    final avatarLetter = category.name.isNotEmpty
+        ? category.name.substring(0, 1).toUpperCase()
+        : '?';
+
+    return ListRowCard(
+      leading: CircleAvatar(
+        backgroundColor: category.isActive
+            ? AppTokens.primaryContainer
+            : theme.disabledColor.withValues(alpha: 0.2),
+        child: Text(
+          avatarLetter,
+          style: TextStyle(
+            color: category.isActive ? AppTokens.primaryTeal : theme.disabledColor,
+            fontWeight: FontWeight.w600,
           ),
-          if (!category.isActive) ...[
-            const SizedBox(width: 8),
-            Text(
-              l10n.categoryInactiveLabel,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.error,
-                  ),
-            ),
-          ],
-        ],
+        ),
       ),
-      onTap: isOwner
-          ? () => _showRenameDialog(context, category)
-          : null,
-      trailing: isOwner
-          ? (category.isActive
+      title: category.name,
+      titleStyle: TextStyle(color: textColor),
+      trailing: category.isActive
+          ? (isOwner
               ? IconButton(
                   icon: const Icon(Icons.delete_outline),
                   tooltip: l10n.categoryDeactivateTitle,
-                  onPressed: () => _showDeactivateDialog(context, ref, category),
+                  onPressed: () => _showDeactivateDialog(context, ref),
                 )
-              : IconButton(
-                  icon: const Icon(Icons.restart_alt),
-                  tooltip: l10n.categoryReactivateTitle,
-                  onPressed: () => _showReactivateDialog(context, ref, category),
-                ))
-          : null,
+              : null)
+          : (isOwner
+              ? Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    StatusChip(
+                      label: l10n.categoryInactiveLabel,
+                      variant: StatusVariant.neutral,
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.restart_alt),
+                      tooltip: l10n.categoryReactivateTitle,
+                      onPressed: () => _showReactivateDialog(context, ref),
+                    ),
+                  ],
+                )
+              : StatusChip(
+                  label: l10n.categoryInactiveLabel,
+                  variant: StatusVariant.neutral,
+                )),
+      onTap: (isOwner && category.isActive) ? () => _showRenameDialog(context) : null,
     );
   }
 
-  Future<void> _showRenameDialog(BuildContext context, Category category) {
-    return showDialog<void>(
+  Future<void> _showRenameDialog(BuildContext context) async {
+    await showDialog<void>(
       context: context,
       builder: (ctx) => _CategoryFormDialog(
         mode: _DialogMode.rename,
@@ -188,8 +344,7 @@ class _CategoryTile extends ConsumerWidget {
     );
   }
 
-  Future<void> _showDeactivateDialog(
-      BuildContext context, WidgetRef ref, Category category) async {
+  Future<void> _showDeactivateDialog(BuildContext context, WidgetRef ref) async {
     final l10n = ref.read(appL10nProvider);
     
     // Count items in this category before showing dialog.
@@ -228,8 +383,7 @@ class _CategoryTile extends ConsumerWidget {
     }
   }
 
-  Future<void> _showReactivateDialog(
-      BuildContext context, WidgetRef ref, Category category) async {
+  Future<void> _showReactivateDialog(BuildContext context, WidgetRef ref) async {
     final l10n = ref.read(appL10nProvider);
 
     final result = await ref.read(categoryRepositoryProvider).reactivate(

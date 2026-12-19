@@ -140,6 +140,12 @@
   "@itemsRetryButton": {"description": "Best-effort translation - needs native speaker review"},
   "itemNoCategoryLabel": "Ramaddii hin jiru",
   "@itemNoCategoryLabel": {"description": "Best-effort translation - needs native speaker review"},
+  "itemsActiveHeading": "Meeshaalee socho'aa ({count})",
+  "@itemsActiveHeading": {"description": "Best-effort translation - needs native speaker review"},
+  "itemsInactiveHeading": "Meeshaalee hin socho'ine ({count})",
+  "@itemsInactiveHeading": {"description": "Best-effort translation - needs native speaker review"},
+  "itemsNoInactiveNote": "Meeshaalee hin socho'ine hin jiran",
+  "@itemsNoInactiveNote": {"description": "Best-effort translation - needs native speaker review"},
 
   "stockTitle": "Kuusaa",
   "stockEmpty": "Ammallee meeshaaleen hin jiran. Jalqaba meeshaalee dabalaa.",

@@ -415,6 +415,19 @@ class AppLocalizationsOm extends AppLocalizations {
   String get itemNoCategoryLabel => 'Ramaddii hin jiru';
 
   @override
+  String itemsActiveHeading(int count) {
+    return 'Meeshaalee socho\'aa ($count)';
+  }
+
+  @override
+  String itemsInactiveHeading(int count) {
+    return 'Meeshaalee hin socho\'ine ($count)';
+  }
+
+  @override
+  String get itemsNoInactiveNote => 'Meeshaalee hin socho\'ine hin jiran';
+
+  @override
   String get stockTitle => 'Kuusaa';
 
   @override

@@ -838,6 +838,24 @@ abstract class AppLocalizations {
   /// **'No category'**
   String get itemNoCategoryLabel;
 
+  /// No description provided for @itemsActiveHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Active items ({count})'**
+  String itemsActiveHeading(int count);
+
+  /// No description provided for @itemsInactiveHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive items ({count})'**
+  String itemsInactiveHeading(int count);
+
+  /// No description provided for @itemsNoInactiveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'No inactive items'**
+  String get itemsNoInactiveNote;
+
   /// No description provided for @stockTitle.
   ///
   /// In en, this message translates to:

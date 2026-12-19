@@ -180,6 +180,15 @@
   "formCloseTooltip": "Close",
   "itemsRetryButton": "Retry",
   "itemNoCategoryLabel": "No category",
+  "itemsActiveHeading": "Active items ({count})",
+  "@itemsActiveHeading": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "itemsInactiveHeading": "Inactive items ({count})",
+  "@itemsInactiveHeading": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "itemsNoInactiveNote": "No inactive items",
 
   "stockTitle": "Stock",
   "stockEmpty": "No items yet. Add items first to manage stock.",

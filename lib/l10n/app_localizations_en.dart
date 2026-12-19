@@ -412,6 +412,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get itemNoCategoryLabel => 'No category';
 
   @override
+  String itemsActiveHeading(int count) {
+    return 'Active items ($count)';
+  }
+
+  @override
+  String itemsInactiveHeading(int count) {
+    return 'Inactive items ($count)';
+  }
+
+  @override
+  String get itemsNoInactiveNote => 'No inactive items';
+
+  @override
   String get stockTitle => 'Stock';
 
   @override

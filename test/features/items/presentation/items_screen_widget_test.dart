@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:accountant_app/core/auth/session_state.dart';
+import 'package:accountant_app/core/localization/app_l10n_provider.dart';
 import 'package:accountant_app/features/categories/data/category_repository.dart';
 import 'package:accountant_app/features/categories/domain/category.dart';
 import 'package:accountant_app/features/items/data/item_repository.dart';
@@ -488,7 +490,291 @@ void main() {
         expect(find.text('Item with Active Category'), findsOneWidget);
       });
     });
+
+    // Section headings tests for show inactive toggle
+    group('Section headings when show inactive is ON', () {
+      final activeItem1 = Item(
+        id: 'active1',
+        businessId: 'biz1',
+        categoryId: 'cat1',
+        name: 'Active Item 1',
+        unitOfMeasure: 'piece',
+        sellingPrice: const Money.fromSantim(5000),
+        reorderThreshold: Quantity.fromMilli(5000),
+        isActive: true,
+      );
+
+      final activeItem2 = Item(
+        id: 'active2',
+        businessId: 'biz1',
+        categoryId: 'cat1',
+        name: 'Active Item 2',
+        unitOfMeasure: 'kg',
+        sellingPrice: const Money.fromSantim(3000),
+        reorderThreshold: Quantity.fromMilli(2000),
+        isActive: true,
+      );
+
+      final inactiveItem1 = Item(
+        id: 'inactive1',
+        businessId: 'biz1',
+        categoryId: 'cat1',
+        name: 'Inactive Item 1',
+        unitOfMeasure: 'liter',
+        sellingPrice: const Money.fromSantim(7000),
+        reorderThreshold: Quantity.fromMilli(3000),
+        isActive: false,
+      );
+
+      const categoryActive = Category(
+        id: 'cat1',
+        businessId: 'biz1',
+        name: 'Test Category',
+        isActive: true,
+      );
+
+      testWidgets('Toggle OFF shows no headings and hides inactive rows', (tester) async {
+        final repo = _FakeItemRepositoryWithToggle([activeItem1, activeItem2, inactiveItem1]);
+        
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              currentProfileProvider.overrideWith((_) => Future.value(ownerProfile)),
+              itemRepositoryProvider.overrideWith((_) => repo),
+              categoryRepositoryProvider.overrideWith((_) => const _FakeCategoryRepository([categoryActive])),
+            ],
+            child: const MaterialApp(
+              localizationsDelegates: [
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              supportedLocales: [Locale('en')],
+              home: ItemsScreen(),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+
+        // Check no exceptions
+        expect(tester.takeException(), isNull);
+
+        // Should not show section headings
+        expect(find.text('Active items (2)'), findsNothing);
+        expect(find.text('Inactive items (1)'), findsNothing);
+        
+        // Should show active items
+        expect(find.text('Active Item 1'), findsOneWidget);
+        expect(find.text('Active Item 2'), findsOneWidget);
+        
+        // Should NOT show inactive items
+        expect(find.text('Inactive Item 1'), findsNothing);
+      });
+
+      testWidgets('Toggle ON shows headings with correct counts and inactive rows in section', (tester) async {
+        tester.view.physicalSize = const Size(400, 600);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        final repo = _FakeItemRepositoryWithToggle([activeItem1, activeItem2, inactiveItem1]);
+        
+        late GoRouter router;
+        router = GoRouter(
+          initialLocation: '/items',
+          routes: [
+            GoRoute(
+              path: '/items',
+              builder: (context, state) => const ItemsScreen(),
+            ),
+            GoRoute(
+              path: '/home',
+              builder: (context, state) => const Scaffold(body: Text('Home')),
+            ),
+          ],
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              currentProfileProvider.overrideWith((_) => Future.value(staffProfile)),
+              itemRepositoryProvider.overrideWith((_) => repo),
+              categoryRepositoryProvider.overrideWith((_) => const _FakeCategoryRepository([categoryActive])),
+              appL10nProvider.overrideWithValue(
+                lookupAppLocalizations(const Locale('en')),
+              ),
+            ],
+            child: MaterialApp.router(
+              routerConfig: router,
+              localizationsDelegates: const [
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              supportedLocales: const [Locale('en')],
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+
+        // Check no exceptions
+        expect(tester.takeException(), isNull);
+
+        // Find the toggle control (could be Switch or IconButton depending on width)
+        final switchFinder = find.byType(Switch);
+        final iconButtonFinder = find.byIcon(Icons.visibility);
+        
+        // Turn ON the toggle - use whichever control is present
+        if (switchFinder.evaluate().isNotEmpty) {
+          await tester.tap(switchFinder);
+        } else {
+          expect(iconButtonFinder, findsOneWidget);
+          await tester.tap(iconButtonFinder);
+        }
+        await tester.pump();
+        await tester.pump();
+        await tester.pump(); // Extra pumps for full state update
+
+        // Check no exceptions after toggle
+        final exception = tester.takeException();
+        if (exception != null) {
+          fail('Unexpected exception after toggle: $exception');
+        }
+
+        // Should show section headings with counts
+        expect(find.text('Active items (2)'), findsOneWidget);
+        expect(find.text('Inactive items (1)'), findsOneWidget);
+        
+        // Both active and inactive items should be visible
+        expect(find.text('Active Item 1'), findsOneWidget);
+        expect(find.text('Active Item 2'), findsOneWidget);
+        expect(find.text('Inactive Item 1'), findsOneWidget);
+
+        // Check that inactive items appear AFTER the inactive heading
+        final activeHeadingFinder = find.text('Active items (2)');
+        final inactiveHeadingFinder = find.text('Inactive items (1)');
+        final inactiveItemFinder = find.text('Inactive Item 1');
+        
+        expect(tester.getCenter(activeHeadingFinder).dy < tester.getCenter(inactiveHeadingFinder).dy, isTrue);
+        expect(tester.getCenter(inactiveHeadingFinder).dy < tester.getCenter(inactiveItemFinder).dy, isTrue);
+      });
+
+      testWidgets('Toggle ON with no inactive items shows "No inactive items" note', (tester) async {
+        tester.view.physicalSize = const Size(360, 600);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        final repo = _FakeItemRepositoryWithToggle([activeItem1, activeItem2]);
+        
+        late GoRouter router;
+        router = GoRouter(
+          initialLocation: '/items',
+          routes: [
+            GoRoute(
+              path: '/items',
+              builder: (context, state) => const ItemsScreen(),
+            ),
+            GoRoute(
+              path: '/home',
+              builder: (context, state) => const Scaffold(body: Text('Home')),
+            ),
+          ],
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              currentProfileProvider.overrideWith((_) => Future.value(ownerProfile)),
+              itemRepositoryProvider.overrideWith((_) => repo),
+              categoryRepositoryProvider.overrideWith((_) => const _FakeCategoryRepository([categoryActive])),
+              appL10nProvider.overrideWithValue(
+                lookupAppLocalizations(const Locale('en')),
+              ),
+            ],
+            child: MaterialApp.router(
+              routerConfig: router,
+              localizationsDelegates: const [
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              supportedLocales: const [Locale('en')],
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+
+        // Check no exceptions
+        expect(tester.takeException(), isNull);
+
+        // Find the visibility toggle icon button (not the back button)
+        final toggleButton = find.byIcon(Icons.visibility);
+        expect(toggleButton, findsOneWidget);
+
+        // Turn ON the toggle
+        await tester.tap(toggleButton);
+        await tester.pump();
+        await tester.pump(); // Extra pump for state update
+
+        // Check no exceptions after toggle
+        expect(tester.takeException(), isNull);
+
+        // Should show section headings
+        expect(find.text('Active items (2)'), findsOneWidget);
+        expect(find.text('Inactive items (0)'), findsOneWidget);
+        
+        // Should show "No inactive items" note
+        expect(find.text('No inactive items'), findsOneWidget);
+        
+        // Should show active items
+        expect(find.text('Active Item 1'), findsOneWidget);
+        expect(find.text('Active Item 2'), findsOneWidget);
+      });
+    });
+
+    // Back button tests
+    group('Items AppBar back button', () {
+      testWidgets('Shows back button in AppBar', (tester) async {
+        await tester.pumpWidget(
+          buildTestableWidget(
+            items: [testItem1],
+            categories: [testCategory1],
+            profile: ownerProfile,
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+
+        // Check no exceptions
+        expect(tester.takeException(), isNull);
+
+        // Should show back button (IconButton with arrow_back icon)
+        expect(find.byIcon(Icons.arrow_back), findsOneWidget);
+      });
+    });
   });
+}
+
+class _FakeItemRepositoryWithToggle implements ItemRepository {
+  _FakeItemRepositoryWithToggle(this.allItems);
+
+  final List<Item> allItems;
+
+  @override
+  Stream<List<Item>> watchItems(String businessId) =>
+      Stream.value(allItems.where((item) => item.isActive).toList());
+
+  @override
+  Stream<List<Item>> watchAllItems(String businessId) =>
+      Stream.value(allItems);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _FakeItemRepository implements ItemRepository {
@@ -500,12 +786,18 @@ class _FakeItemRepository implements ItemRepository {
   Stream<List<Item>> watchItems(String businessId) => Stream.value(items);
 
   @override
+  Stream<List<Item>> watchAllItems(String businessId) => Stream.value(items);
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _FakeItemRepositoryWithError implements ItemRepository {
   @override
   Stream<List<Item>> watchItems(String businessId) => Stream.error(Exception('Test error'));
+
+  @override
+  Stream<List<Item>> watchAllItems(String businessId) => Stream.error(Exception('Test error'));
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
