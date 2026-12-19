@@ -374,7 +374,7 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get itemsEmptyOwnerMessage =>
-      'Meeshaa kee jalqabaa dabaluun inveentarii kee ijaaruu jalqabi';
+      'Meeshaa kee jalqabaa dabaluuf bifa + armaan gadii tuqi';
 
   @override
   String get itemsEmptyStaff => 'Hanga ammaa meeshaaleen hin jiran';
@@ -382,6 +382,31 @@ class AppLocalizationsOm extends AppLocalizations {
   @override
   String get itemsEmptyStaffMessage =>
       'Meeshaaleen yommuu dabalamaniitti asitti mul\'atu';
+
+  @override
+  String get itemShowInactive => 'Kan hin socho\'ine agarsiisi';
+
+  @override
+  String get itemInactiveLabel => 'Hin socho\'u';
+
+  @override
+  String get itemReactivateTitle => 'Meeshaa kakaasi';
+
+  @override
+  String itemReactivateNameConflict(String name, String existingName) {
+    return '\"$name\" kakaasuu hin danda\'amu: meeshaan \"$existingName\" jedhu duraan danda\'aa dha.';
+  }
+
+  @override
+  String get itemDeactivateFormButton => 'Meeshaa dhaabi';
+
+  @override
+  String itemDeactivateFormConfirm(String name) {
+    return '\"$name\" dhaabuu barbaaddaa? As booda tarreewwan keessatti hin mul\'atu, akkasumas gurgurtaa ykn galcha kuusaaf hin argamu. Ragaan seenaa eegama.';
+  }
+
+  @override
+  String get formCloseTooltip => 'Cufii';
 
   @override
   String get itemsRetryButton => 'Irra deebi\'ii yaali';

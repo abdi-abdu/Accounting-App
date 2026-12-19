@@ -9,14 +9,18 @@ class ListRowCard extends StatelessWidget {
     super.key,
     this.leading,
     required this.title,
+    this.titleStyle,
     this.subtitle,
+    this.subtitleStyle,
     this.trailing,
     this.onTap,
   });
 
   final Widget? leading;
   final String title;
+  final TextStyle? titleStyle;
   final String? subtitle;
+  final TextStyle? subtitleStyle;
   final Widget? trailing;
   final VoidCallback? onTap;
 
@@ -51,7 +55,7 @@ class ListRowCard extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        style: theme.textTheme.titleMedium,
+                        style: titleStyle ?? theme.textTheme.titleMedium,
                         overflow: TextOverflow.ellipsis,
                         maxLines: 2,
                       ),
@@ -59,7 +63,7 @@ class ListRowCard extends StatelessWidget {
                         const SizedBox(height: AppTokens.spacing4),
                         Text(
                           subtitle!,
-                          style: theme.textTheme.bodySmall?.copyWith(
+                          style: subtitleStyle ?? theme.textTheme.bodySmall?.copyWith(
                             color: AppTokens.textMuted,
                           ),
                           overflow: TextOverflow.ellipsis,

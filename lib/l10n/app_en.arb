@@ -159,9 +159,25 @@
   "itemsLoadingMessage": "Loading items...",
   "itemsErrorMessage": "Failed to load items",
   "itemsEmptyOwner": "No items yet",
-  "itemsEmptyOwnerMessage": "Start building your inventory by adding your first item",
+  "itemsEmptyOwnerMessage": "Tap the + button below to add your first item",
   "itemsEmptyStaff": "No items yet",
   "itemsEmptyStaffMessage": "Items will appear here once they are added",
+  "itemShowInactive": "Show inactive",
+  "itemInactiveLabel": "Inactive",
+  "itemReactivateTitle": "Reactivate item",
+  "itemReactivateNameConflict": "Cannot reactivate \"{name}\": an item named \"{existingName}\" is already active.",
+  "@itemReactivateNameConflict": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "existingName": { "type": "String" }
+    }
+  },
+  "itemDeactivateFormButton": "Deactivate item",
+  "itemDeactivateFormConfirm": "Deactivate \"{name}\"? It will no longer appear in lists or be available for selling or stock entry. Historical data is kept.",
+  "@itemDeactivateFormConfirm": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "formCloseTooltip": "Close",
   "itemsRetryButton": "Retry",
   "itemNoCategoryLabel": "No category",
 

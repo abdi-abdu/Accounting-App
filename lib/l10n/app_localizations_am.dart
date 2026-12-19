@@ -368,14 +368,38 @@ class AppLocalizationsAm extends AppLocalizations {
   String get itemsEmptyOwner => 'እስካሁን እቃዎች የሉም';
 
   @override
-  String get itemsEmptyOwnerMessage =>
-      'የመጀመሪያውን እቃዎን በመጨመር የእቃ ዝርዝርዎን መገንባት ይጀምሩ';
+  String get itemsEmptyOwnerMessage => 'የመጀመሪያውን እቃዎን ለመጨመር ከታች + ቁልፍን ይንኩ';
 
   @override
   String get itemsEmptyStaff => 'እስካሁን እቃዎች የሉም';
 
   @override
   String get itemsEmptyStaffMessage => 'እቃዎች ሲጨመሩ እዚህ ይታያሉ';
+
+  @override
+  String get itemShowInactive => 'የተቦዘኑ አሳይ';
+
+  @override
+  String get itemInactiveLabel => 'የተቦዘነ';
+
+  @override
+  String get itemReactivateTitle => 'እቃውን አንቀሳቅስ';
+
+  @override
+  String itemReactivateNameConflict(String name, String existingName) {
+    return '\"$name\"ን ማንቀሳቀስ አይቻልም፦ \"$existingName\" የሚባል እቃ አስቀድሞ ንቁ ነው።';
+  }
+
+  @override
+  String get itemDeactivateFormButton => 'እቃውን አቦዝን';
+
+  @override
+  String itemDeactivateFormConfirm(String name) {
+    return '\"$name\"ን ማቦዘን ይፈልጋሉ? ከዚህ ጀምሮ ዝርዝሮች ውስጥ አይታይም እና ለሽያጭ ወይም ለክምችት ማስገቢያ አይገኝም። የታሪክ መረጃ ተይዟል።';
+  }
+
+  @override
+  String get formCloseTooltip => 'ዝጋ';
 
   @override
   String get itemsRetryButton => 'እንደገና ሞክር';

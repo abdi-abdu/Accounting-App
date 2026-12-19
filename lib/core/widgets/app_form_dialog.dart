@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../layout/breakpoints.dart';
+import '../localization/app_l10n_provider.dart';
 import '../theme/app_tokens.dart';
 
 /// Helper to show forms that adapt to screen size:
@@ -90,7 +92,7 @@ class AppFormDialog {
 }
 
 /// Full-screen form for compact widths
-class _FullScreenForm extends StatelessWidget {
+class _FullScreenForm extends ConsumerWidget {
   const _FullScreenForm({
     required this.title,
     required this.content,
@@ -102,40 +104,50 @@ class _FullScreenForm extends StatelessWidget {
   final List<Widget> actions;
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
-      ),
-      body: Column(
-        children: [
-          Expanded(child: content),
-          // Sticky bottom action row
-          Container(
-            decoration: const BoxDecoration(
-              color: AppTokens.cardBackground,
-              border: Border(
-                top: BorderSide(
-                  color: AppTokens.cardOutline,
-                  width: 1,
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = ref.watch(appL10nProvider);
+    
+    return PopScope(
+      canPop: true,
+      child: Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            icon: const Icon(Icons.close),
+            tooltip: l10n.formCloseTooltip,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+          title: Text(title),
+        ),
+        body: Column(
+          children: [
+            Expanded(child: content),
+            // Sticky bottom action row
+            Container(
+              decoration: const BoxDecoration(
+                color: AppTokens.cardBackground,
+                border: Border(
+                  top: BorderSide(
+                    color: AppTokens.cardOutline,
+                    width: 1,
+                  ),
+                ),
+              ),
+              padding: const EdgeInsets.all(AppTokens.spacing16),
+              child: SafeArea(
+                top: false,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: actions
+                      .map((action) => Padding(
+                            padding: const EdgeInsets.only(left: AppTokens.spacing8),
+                            child: action,
+                          ))
+                      .toList(),
                 ),
               ),
             ),
-            padding: const EdgeInsets.all(AppTokens.spacing16),
-            child: SafeArea(
-              top: false,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: actions
-                    .map((action) => Padding(
-                          padding: const EdgeInsets.only(left: AppTokens.spacing8),
-                          child: action,
-                        ))
-                    .toList(),
-              ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -199,7 +211,7 @@ class _DialogForm extends StatelessWidget {
 }
 
 /// Full-screen form for compact widths with builder pattern
-class _FullScreenFormBuilder extends StatelessWidget {
+class _FullScreenFormBuilder extends ConsumerWidget {
   const _FullScreenFormBuilder({
     required this.titleBuilder,
     required this.contentBuilder,
@@ -211,44 +223,53 @@ class _FullScreenFormBuilder extends StatelessWidget {
   final List<Widget> Function(BuildContext) actionsBuilder;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = ref.watch(appL10nProvider);
     final title = titleBuilder(context);
     final content = contentBuilder(context);
     final actions = actionsBuilder(context);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
-      ),
-      body: Column(
-        children: [
-          Expanded(child: content),
-          // Sticky bottom action row
-          Container(
-            decoration: const BoxDecoration(
-              color: AppTokens.cardBackground,
-              border: Border(
-                top: BorderSide(
-                  color: AppTokens.cardOutline,
-                  width: 1,
+    return PopScope(
+      canPop: true,
+      child: Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            icon: const Icon(Icons.close),
+            tooltip: l10n.formCloseTooltip,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+          title: Text(title),
+        ),
+        body: Column(
+          children: [
+            Expanded(child: content),
+            // Sticky bottom action row
+            Container(
+              decoration: const BoxDecoration(
+                color: AppTokens.cardBackground,
+                border: Border(
+                  top: BorderSide(
+                    color: AppTokens.cardOutline,
+                    width: 1,
+                  ),
+                ),
+              ),
+              padding: const EdgeInsets.all(AppTokens.spacing16),
+              child: SafeArea(
+                top: false,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: actions
+                      .map((action) => Padding(
+                            padding: const EdgeInsets.only(left: AppTokens.spacing8),
+                            child: action,
+                          ))
+                      .toList(),
                 ),
               ),
             ),
-            padding: const EdgeInsets.all(AppTokens.spacing16),
-            child: SafeArea(
-              top: false,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: actions
-                    .map((action) => Padding(
-                          padding: const EdgeInsets.only(left: AppTokens.spacing8),
-                          child: action,
-                        ))
-                    .toList(),
-              ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

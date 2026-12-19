@@ -769,7 +769,7 @@ abstract class AppLocalizations {
   /// No description provided for @itemsEmptyOwnerMessage.
   ///
   /// In en, this message translates to:
-  /// **'Start building your inventory by adding your first item'**
+  /// **'Tap the + button below to add your first item'**
   String get itemsEmptyOwnerMessage;
 
   /// No description provided for @itemsEmptyStaff.
@@ -783,6 +783,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Items will appear here once they are added'**
   String get itemsEmptyStaffMessage;
+
+  /// No description provided for @itemShowInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Show inactive'**
+  String get itemShowInactive;
+
+  /// No description provided for @itemInactiveLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get itemInactiveLabel;
+
+  /// No description provided for @itemReactivateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactivate item'**
+  String get itemReactivateTitle;
+
+  /// No description provided for @itemReactivateNameConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot reactivate \"{name}\": an item named \"{existingName}\" is already active.'**
+  String itemReactivateNameConflict(String name, String existingName);
+
+  /// No description provided for @itemDeactivateFormButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate item'**
+  String get itemDeactivateFormButton;
+
+  /// No description provided for @itemDeactivateFormConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate \"{name}\"? It will no longer appear in lists or be available for selling or stock entry. Historical data is kept.'**
+  String itemDeactivateFormConfirm(String name);
+
+  /// No description provided for @formCloseTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get formCloseTooltip;
 
   /// No description provided for @itemsRetryButton.
   ///

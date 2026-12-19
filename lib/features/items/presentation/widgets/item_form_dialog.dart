@@ -6,6 +6,7 @@ import '../../../../core/auth/session_state.dart';
 import '../../../../core/localization/app_l10n_provider.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_form_dialog.dart';
+import '../../../../shared_models/user_role.dart';
 import '../../../categories/data/category_repository.dart';
 import '../../../categories/domain/category.dart';
 import '../../data/item_repository.dart';
@@ -160,6 +161,9 @@ class _ItemFormContentState extends ConsumerState<_ItemFormContent> {
     final formState = ref.watch(itemFormControllerProvider);
     final theme = Theme.of(context);
     final categoriesAsync = ref.watch(_categoriesStreamProvider);
+    final profileAsync = ref.watch(currentProfileProvider);
+    final isOwner = profileAsync.valueOrNull?.role == UserRole.owner;
+    final isEditMode = widget.itemId != null;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(vertical: AppTokens.spacing16),
@@ -309,9 +313,78 @@ class _ItemFormContentState extends ConsumerState<_ItemFormContent> {
                   .setReorderThresholdText(value),
             ),
           ),
+
+          // Deactivate button (Owner only, edit mode only)
+          if (isOwner && isEditMode) ...[
+            const SizedBox(height: AppTokens.spacing24),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: AppTokens.spacing24),
+              child: Divider(),
+            ),
+            const SizedBox(height: AppTokens.spacing16),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppTokens.spacing24),
+              child: OutlinedButton.icon(
+                key: const Key('item_deactivate_button'),
+                onPressed: () => _showDeactivateDialog(context, ref, l10n),
+                icon: const Icon(Icons.delete_outline),
+                label: Text(l10n.itemDeactivateFormButton),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppTokens.error,
+                  side: const BorderSide(color: AppTokens.error),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
+  }
+
+  Future<void> _showDeactivateDialog(BuildContext context, WidgetRef ref, dynamic l10n) async {
+    final profile = ref.read(currentProfileProvider).valueOrNull;
+    if (profile?.businessId == null) return;
+
+    final formState = ref.read(itemFormControllerProvider);
+    if (formState.id == null) return; // Shouldn't happen in edit mode
+
+    // Get the item
+    final item = await ref.read(itemRepositoryProvider).getItemById(
+          formState.id!,
+          profile!.businessId!,
+        );
+    if (item == null || !context.mounted) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.itemDeactivateTitle),
+        content: Text(l10n.itemDeactivateFormConfirm(item.name)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(l10n.itemCancelButton),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppTokens.error,
+            ),
+            child: Text(l10n.itemDeactivateButton),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && context.mounted) {
+      await ref.read(itemRepositoryProvider).deactivateItem(
+            formState.id!,
+            profile.businessId!,
+          );
+      if (context.mounted) {
+        Navigator.of(context).pop(); // Close the form
+      }
+    }
   }
 
   Widget _buildCategoryField(

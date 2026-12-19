@@ -7,6 +7,7 @@ import '../auth/session_state.dart';
 import '../connectivity/connectivity_provider.dart';
 import '../layout/breakpoints.dart';
 import '../localization/app_l10n_provider.dart';
+import '../sync/initial_sync_provider.dart';
 import '../theme/app_tokens.dart';
 import 'nav_destinations.dart';
 
@@ -28,6 +29,9 @@ class AppShell extends ConsumerStatefulWidget {
 class _AppShellState extends ConsumerState<AppShell> {
   @override
   Widget build(BuildContext context) {
+    // Start initial sync (runs once per session when profile is ready)
+    ref.watch(initialSyncProvider);
+    
     final l10n = ref.watch(appL10nProvider);
     final profile = ref.watch(currentProfileProvider).valueOrNull;
     final isOnline = ref.watch(connectivityProvider).valueOrNull ?? true;

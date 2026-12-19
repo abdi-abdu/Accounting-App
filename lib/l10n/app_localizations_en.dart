@@ -371,7 +371,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get itemsEmptyOwnerMessage =>
-      'Start building your inventory by adding your first item';
+      'Tap the + button below to add your first item';
 
   @override
   String get itemsEmptyStaff => 'No items yet';
@@ -379,6 +379,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get itemsEmptyStaffMessage =>
       'Items will appear here once they are added';
+
+  @override
+  String get itemShowInactive => 'Show inactive';
+
+  @override
+  String get itemInactiveLabel => 'Inactive';
+
+  @override
+  String get itemReactivateTitle => 'Reactivate item';
+
+  @override
+  String itemReactivateNameConflict(String name, String existingName) {
+    return 'Cannot reactivate \"$name\": an item named \"$existingName\" is already active.';
+  }
+
+  @override
+  String get itemDeactivateFormButton => 'Deactivate item';
+
+  @override
+  String itemDeactivateFormConfirm(String name) {
+    return 'Deactivate \"$name\"? It will no longer appear in lists or be available for selling or stock entry. Historical data is kept.';
+  }
+
+  @override
+  String get formCloseTooltip => 'Close';
 
   @override
   String get itemsRetryButton => 'Retry';

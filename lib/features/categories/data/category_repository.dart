@@ -203,34 +203,69 @@ class CategoryRepository {
   /// upserted into the local DB. Never overwrites a row whose synced=false
   /// (local change wins — last-write-wins is acceptable for now per scope).
   Future<void> pullFromServer(String businessId) async {
+    if (kDebugMode) {
+      debugPrint('[sync] categories pull start');
+    }
+
     try {
       final rows = await _supabase
           .from('categories')
           .select('id, business_id, name, is_active')
           .eq('business_id', businessId);
 
+      int inserted = 0;
+      int skipped = 0;
+
       for (final row in rows as List<dynamic>) {
-        final remoteId = row['id'] as String;
+        try {
+          final remoteId = row['id'] as String;
 
-        // Don't overwrite unsynced local changes.
-        final local = await (_db.select(_db.categoryRows)
-              ..where((t) => t.id.equals(remoteId)))
-            .getSingleOrNull();
+          // Don't overwrite unsynced local changes.
+          final local = await (_db.select(_db.categoryRows)
+                ..where((t) => t.id.equals(remoteId)))
+              .getSingleOrNull();
 
-        if (local != null && !local.synced) continue;
+          if (local != null && !local.synced) {
+            skipped++;
+            if (kDebugMode) {
+              debugPrint('[sync] categories skip unsynced: $remoteId');
+            }
+            continue;
+          }
 
-        await _db.into(_db.categoryRows).insertOnConflictUpdate(
-              CategoryRowsCompanion.insert(
-                id: remoteId,
-                businessId: row['business_id'] as String,
-                name: row['name'] as String,
-                isActive: Value(row['is_active'] as bool),
-                synced: const Value(true),
-              ),
-            );
+          await _db.into(_db.categoryRows).insertOnConflictUpdate(
+                CategoryRowsCompanion.insert(
+                  id: remoteId,
+                  businessId: row['business_id'] as String,
+                  name: row['name'] as String,
+                  isActive: Value(row['is_active'] as bool),
+                  synced: const Value(true),
+                ),
+              );
+          inserted++;
+        } catch (e) {
+          if (kDebugMode) {
+            final catId = row['id'] ?? 'unknown';
+            debugPrint('[sync] categories error parsing row $catId: ${e.runtimeType} $e');
+          }
+          // Continue with other rows
+        }
       }
-    } catch (_) {
+
+      if (kDebugMode) {
+        debugPrint('[sync] categories pulled ${(rows as List).length} rows '
+            '($inserted inserted or updated, $skipped skipped because unsynced)');
+      }
+    } on PostgrestException catch (e) {
+      if (kDebugMode) {
+        debugPrint('[sync] categories PostgrestException: '
+            'code=${e.code}, message=${e.message}');
+      }
       // Best-effort — silently ignore any network or Supabase error.
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('[sync] categories error: ${e.runtimeType} $e');
+      }
     }
   }
 

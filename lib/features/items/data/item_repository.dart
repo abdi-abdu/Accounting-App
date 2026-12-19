@@ -10,6 +10,7 @@ import '../../../core/network/supabase_client_provider.dart';
 import '../../../shared_models/money.dart';
 import '../../../shared_models/quantity.dart';
 import '../domain/item.dart';
+import '../domain/item_rules.dart';
 
 /// Repository for inventory items (UC-05). Offline-first: every write goes to
 /// the local Drift DB first, then queues a sync. Supabase acts as the source
@@ -18,13 +19,16 @@ class ItemRepository {
   ItemRepository({
     required AppDatabase db,
     required SupabaseClient supabase,
+    List<Map<String, dynamic>> Function(String businessId)? fetchFn,
   })  : _db = db,
         _supabase = supabase,
-        _uuid = const Uuid();
+        _uuid = const Uuid(),
+        _fetchFn = fetchFn;
 
   final AppDatabase _db;
   final SupabaseClient _supabase;
   final Uuid _uuid;
+  final List<Map<String, dynamic>> Function(String businessId)? _fetchFn;
 
   static const _tableName = 'items';
 
@@ -37,6 +41,15 @@ class ItemRepository {
     return (_db.select(_db.itemRows)
           ..where((tbl) =>
               tbl.businessId.equals(businessId) & tbl.isActive.equals(true))
+          ..orderBy([(tbl) => OrderingTerm.asc(tbl.name)]))
+        .watch()
+        .map((rows) => rows.map(_rowToEntity).toList());
+  }
+
+  /// Streams all items (active and inactive) for the current business.
+  Stream<List<Item>> watchAllItems(String businessId) {
+    return (_db.select(_db.itemRows)
+          ..where((tbl) => tbl.businessId.equals(businessId))
           ..orderBy([(tbl) => OrderingTerm.asc(tbl.name)]))
         .watch()
         .map((rows) => rows.map(_rowToEntity).toList());
@@ -150,23 +163,117 @@ class ItemRepository {
     _pushToSupabase(id, businessId);
   }
 
+  /// Reactivates an item. Validates that the name does not duplicate another
+  /// active item (case-insensitive) before reactivating.
+  /// Returns ItemNameValidationResult — only ItemNameValid allows reactivation.
+  Future<ItemNameValidationResult> reactivateItem(String id, String businessId) async {
+    // Get the item being reactivated
+    final item = await getItemById(id, businessId);
+    if (item == null) {
+      return const ItemNameEmpty(); // Item not found
+    }
+
+    // Get all active items (excluding the one being reactivated)
+    final activeItems = await (_db.select(_db.itemRows)
+          ..where((tbl) =>
+              tbl.businessId.equals(businessId) &
+              tbl.isActive.equals(true) &
+              tbl.id.isNotValue(id)))
+        .get();
+
+    final activeNames = activeItems.map((row) => row.name).toList();
+
+    // Validate the name against existing active items
+    final validation = validateItemName(
+      proposedName: item.name,
+      existingActiveNames: activeNames,
+    );
+
+    if (validation is! ItemNameValid) {
+      return validation;
+    }
+
+    // Reactivate
+    await (_db.update(_db.itemRows)
+          ..where((tbl) =>
+              tbl.id.equals(id) & tbl.businessId.equals(businessId)))
+        .write(const ItemRowsCompanion(
+      isActive: Value(true),
+      synced: Value(false),
+    ));
+
+    _pushToSupabase(id, businessId);
+    return const ItemNameValid();
+  }
+
   // ─────────────────────────────────────────────────────────────────────────
   // REMOTE SYNC (Supabase ⇄ Drift)
   // ─────────────────────────────────────────────────────────────────────────
 
   /// Pulls all items from Supabase and merges into local DB (upsert).
   /// Called at startup and when needed to refresh from the server.
-  Future<void> syncFromSupabase(String businessId) async {
-    final rows = await _supabase
-        .from(_tableName)
-        .select()
-        .eq('business_id', businessId) as List<dynamic>;
+  /// Never overwrites a local row whose synced=false (pending push).
+  Future<void> pullFromServer(String businessId) async {
+    if (kDebugMode) {
+      debugPrint('[sync] items pull start');
+    }
 
-    for (final json in rows) {
-      final companion = _jsonToCompanion(json);
-      await _db
-          .into(_db.itemRows)
-          .insertOnConflictUpdate(companion.copyWith(synced: const Value(true)));
+    try {
+      final rows = _fetchFn != null
+          ? _fetchFn(businessId)
+          : await _supabase
+              .from(_tableName)
+              .select()
+              .eq('business_id', businessId) as List<dynamic>;
+
+      int inserted = 0;
+      int skipped = 0;
+
+      for (final json in rows) {
+        try {
+          final remoteId = json['id'] as String;
+
+          // Check if we have a local unsynced version — never overwrite it
+          final local = await (_db.select(_db.itemRows)
+                ..where((tbl) => tbl.id.equals(remoteId)))
+              .getSingleOrNull();
+
+          if (local != null && !local.synced) {
+            skipped++;
+            if (kDebugMode) {
+              debugPrint('[sync] items skip unsynced: $remoteId');
+            }
+            continue;
+          }
+
+          final companion = _jsonToCompanion(json);
+          await _db
+              .into(_db.itemRows)
+              .insertOnConflictUpdate(companion.copyWith(synced: const Value(true)));
+          inserted++;
+        } catch (e) {
+          if (kDebugMode) {
+            final itemId = json['id'] ?? 'unknown';
+            debugPrint('[sync] items error parsing row $itemId: ${e.runtimeType} $e');
+          }
+          // Continue with other rows
+        }
+      }
+
+      if (kDebugMode) {
+        debugPrint('[sync] items pulled ${rows.length} rows '
+            '($inserted inserted or updated, $skipped skipped because unsynced)');
+      }
+    } on PostgrestException catch (e) {
+      if (kDebugMode) {
+        debugPrint('[sync] items PostgrestException: '
+            'code=${e.code}, message=${e.message}');
+      }
+      // Swallow — offline-first means local data remains usable
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('[sync] items error: ${e.runtimeType} $e');
+      }
     }
   }
 

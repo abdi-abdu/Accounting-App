@@ -241,7 +241,7 @@ void main() {
       expect(find.byType(FloatingActionButton), findsNothing);
     });
 
-    testWidgets('Empty state shows Add action for Owner', (tester) async {
+    testWidgets('Empty state shows FAB for Owner but no button in empty state', (tester) async {
       await tester.pumpWidget(
         buildTestableWidget(
           items: const [],
@@ -253,10 +253,11 @@ void main() {
       await tester.pump();
 
       expect(find.byIcon(Icons.inventory_2_outlined), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, 'Add item'), findsOneWidget);
+      // Empty state should NOT have an add button (only the FAB)
+      expect(find.byType(FloatingActionButton), findsOneWidget);
     });
 
-    testWidgets('Empty state does not show Add action for Staff', (tester) async {
+    testWidgets('Empty state does not show Add FAB for Staff', (tester) async {
       await tester.pumpWidget(
         buildTestableWidget(
           items: const [],
@@ -268,7 +269,8 @@ void main() {
       await tester.pump();
 
       expect(find.byIcon(Icons.inventory_2_outlined), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, 'Add item'), findsNothing);
+      // Staff should not see the FAB
+      expect(find.byType(FloatingActionButton), findsNothing);
     });
 
     testWidgets('Loading state renders', (tester) async {
