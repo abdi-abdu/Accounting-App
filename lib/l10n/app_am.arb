@@ -128,6 +128,8 @@
   "@itemsEmptyStaff": {"description": "Best-effort translation - needs native speaker review"},
   "@itemsEmptyStaffMessage": {"description": "Best-effort translation - needs native speaker review"},
   "@itemsRetryButton": {"description": "Best-effort translation - needs native speaker review"},
+  "itemNoCategoryLabel": "ምድብ የለም",
+  "@itemNoCategoryLabel": {"description": "Best-effort translation - needs native speaker review"},
 
   "stockTitle": "ክምችት",
   "stockEmpty": "እስካሁን እቃዎች የሉም። በመጀመሪያ እቃዎችን ያክሉ።",

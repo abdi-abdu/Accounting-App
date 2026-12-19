@@ -163,6 +163,7 @@
   "itemsEmptyStaff": "No items yet",
   "itemsEmptyStaffMessage": "Items will appear here once they are added",
   "itemsRetryButton": "Retry",
+  "itemNoCategoryLabel": "No category",
 
   "stockTitle": "Stock",
   "stockEmpty": "No items yet. Add items first to manage stock.",

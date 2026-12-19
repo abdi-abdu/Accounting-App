@@ -790,6 +790,12 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get itemsRetryButton;
 
+  /// No description provided for @itemNoCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'No category'**
+  String get itemNoCategoryLabel;
+
   /// No description provided for @stockTitle.
   ///
   /// In en, this message translates to:

@@ -387,6 +387,9 @@ class AppLocalizationsOm extends AppLocalizations {
   String get itemsRetryButton => 'Irra deebi\'ii yaali';
 
   @override
+  String get itemNoCategoryLabel => 'Ramaddii hin jiru';
+
+  @override
   String get stockTitle => 'Kuusaa';
 
   @override

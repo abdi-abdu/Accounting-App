@@ -131,6 +131,8 @@
   "@itemsEmptyStaff": {"description": "Best-effort translation - needs native speaker review"},
   "@itemsEmptyStaffMessage": {"description": "Best-effort translation - needs native speaker review"},
   "@itemsRetryButton": {"description": "Best-effort translation - needs native speaker review"},
+  "itemNoCategoryLabel": "Ramaddii hin jiru",
+  "@itemNoCategoryLabel": {"description": "Best-effort translation - needs native speaker review"},
 
   "stockTitle": "Kuusaa",
   "stockEmpty": "Ammallee meeshaaleen hin jiran. Jalqaba meeshaalee dabalaa.",

@@ -309,6 +309,183 @@ void main() {
       expect(find.byIcon(Icons.error_outline), findsOneWidget);
       expect(find.widgetWithText(ElevatedButton, 'Retry'), findsOneWidget);
     });
+
+    // Bug reproduction tests for items disappearing due to category state
+    group('Items must never disappear due to category state', () {
+      final itemActiveCategory = Item(
+        id: 'item-active',
+        businessId: 'biz1',
+        categoryId: 'cat-active',
+        name: 'Item with Active Category',
+        unitOfMeasure: 'piece',
+        sellingPrice: const Money.fromSantim(5000),
+        reorderThreshold: Quantity.fromMilli(5000),
+        isActive: true,
+      );
+
+      final itemInactiveCategory = Item(
+        id: 'item-inactive',
+        businessId: 'biz1',
+        categoryId: 'cat-inactive',
+        name: 'Item with Inactive Category',
+        unitOfMeasure: 'kg',
+        sellingPrice: const Money.fromSantim(3000),
+        reorderThreshold: Quantity.fromMilli(2000),
+        isActive: true,
+      );
+
+      final itemMissingCategory = Item(
+        id: 'item-missing',
+        businessId: 'biz1',
+        categoryId: 'cat-missing',
+        name: 'Item with Missing Category',
+        unitOfMeasure: 'liter',
+        sellingPrice: const Money.fromSantim(7000),
+        reorderThreshold: Quantity.fromMilli(3000),
+        isActive: true,
+      );
+
+      const categoryActive = Category(
+        id: 'cat-active',
+        businessId: 'biz1',
+        name: 'Active Category',
+        isActive: true,
+      );
+
+      const categoryInactive = Category(
+        id: 'cat-inactive',
+        businessId: 'biz1',
+        name: 'Inactive Category',
+        isActive: false,
+      );
+
+      testWidgets('(a) Item with active category is listed', (tester) async {
+        await tester.pumpWidget(
+          buildTestableWidget(
+            items: [itemActiveCategory],
+            categories: [categoryActive],
+            profile: ownerProfile,
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+        await tester.pump(); // Extra pump for category stream
+
+        expect(find.text('Item with Active Category'), findsOneWidget);
+        expect(find.text('Active Category, piece'), findsOneWidget);
+      });
+
+      testWidgets('(b) Item with inactive category is listed', (tester) async {
+        await tester.pumpWidget(
+          buildTestableWidget(
+            items: [itemInactiveCategory],
+            categories: [categoryInactive],
+            profile: ownerProfile,
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+        await tester.pump(); // Extra pump for category stream
+
+        expect(find.text('Item with Inactive Category'), findsOneWidget);
+        expect(find.text('Inactive Category, kg'), findsOneWidget);
+      });
+
+      testWidgets('(c) Item with missing category is listed with fallback label', (tester) async {
+        await tester.pumpWidget(
+          buildTestableWidget(
+            items: [itemMissingCategory],
+            categories: [], // Category not in list
+            profile: ownerProfile,
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+
+        expect(find.text('Item with Missing Category'), findsOneWidget);
+        // Should show "No category" fallback, not empty string
+        expect(find.text('No category, liter'), findsOneWidget);
+      });
+
+      testWidgets('(d) Items are listed even when categories list is empty', (tester) async {
+        await tester.pumpWidget(
+          buildTestableWidget(
+            items: [itemActiveCategory, itemInactiveCategory, itemMissingCategory],
+            categories: [], // Empty categories
+            profile: ownerProfile,
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+
+        expect(find.text('Item with Active Category'), findsOneWidget);
+        expect(find.text('Item with Inactive Category'), findsOneWidget);
+        expect(find.text('Item with Missing Category'), findsOneWidget);
+      });
+
+      testWidgets('(e) Items are listed while categories are still loading', (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              currentProfileProvider.overrideWith((_) => Future.value(ownerProfile)),
+              itemRepositoryProvider.overrideWith((_) => _FakeItemRepository([itemActiveCategory])),
+              // Categories stream emits empty list immediately but conceptually "loading"
+              categoryRepositoryProvider.overrideWith((_) => const _FakeCategoryRepository([])),
+            ],
+            child: const MaterialApp(
+              localizationsDelegates: [
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              supportedLocales: [Locale('en')],
+              home: ItemsScreen(),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+
+        // Should show items even when categories list is empty (loading scenario)
+        expect(find.text('Item with Active Category'), findsOneWidget);
+      });
+
+      testWidgets('(f) Shows loading view only while profile is loading', (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              currentProfileProvider.overrideWith((_) => Future.delayed(
+                const Duration(milliseconds: 100),
+                () => ownerProfile,
+              )),
+              itemRepositoryProvider.overrideWith((_) => _FakeItemRepository([itemActiveCategory])),
+              categoryRepositoryProvider.overrideWith((_) => const _FakeCategoryRepository([categoryActive])),
+            ],
+            child: const MaterialApp(
+              localizationsDelegates: [
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              supportedLocales: [Locale('en')],
+              home: ItemsScreen(),
+            ),
+          ),
+        );
+        await tester.pump();
+
+        // Should show loading while profile loads
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.pump();
+
+        // After profile loads, should show items
+        expect(find.text('Item with Active Category'), findsOneWidget);
+      });
+    });
   });
 }
 

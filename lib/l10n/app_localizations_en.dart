@@ -384,6 +384,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get itemsRetryButton => 'Retry';
 
   @override
+  String get itemNoCategoryLabel => 'No category';
+
+  @override
   String get stockTitle => 'Stock';
 
   @override

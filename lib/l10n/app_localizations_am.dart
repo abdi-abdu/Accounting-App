@@ -381,6 +381,9 @@ class AppLocalizationsAm extends AppLocalizations {
   String get itemsRetryButton => 'እንደገና ሞክር';
 
   @override
+  String get itemNoCategoryLabel => 'ምድብ የለም';
+
+  @override
   String get stockTitle => 'ክምችት';
 
   @override
