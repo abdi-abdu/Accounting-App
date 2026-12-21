@@ -178,6 +178,19 @@ class AppLocalizationsOm extends AppLocalizations {
   String get categoryInactiveLabel => 'Dhaabbate';
 
   @override
+  String categoriesActiveHeading(int count) {
+    return 'Kutaalee socho\'aa ($count)';
+  }
+
+  @override
+  String categoriesInactiveHeading(int count) {
+    return 'Kutaalee dhaabbatanii ($count)';
+  }
+
+  @override
+  String get categoriesNoInactive => 'Kutaalee dhaabbatanii hin jiran';
+
+  @override
   String get categoryReactivateTitle => 'Kutaa deebi\'ee ka\'umsi';
 
   @override

@@ -277,14 +277,46 @@ class _ItemsList extends ConsumerWidget {
 
     // Grey out inactive items
     final textColor = item.isActive ? null : theme.disabledColor;
-    final subtitleStyle = item.isActive ? null : TextStyle(color: theme.disabledColor);
+
+    // Build subtitle with chip for inactive items, using Wrap for proper wrapping
+    final Widget subtitleWidget;
+    if (item.isActive) {
+      subtitleWidget = Text(
+        '$categoryName, ${item.unitOfMeasure}',
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: AppTokens.textMuted,
+        ),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      );
+    } else {
+      subtitleWidget = Wrap(
+        spacing: AppTokens.spacing8,
+        runSpacing: AppTokens.spacing4,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          StatusChip(
+            label: l10n.itemInactiveLabel,
+            variant: StatusVariant.neutral,
+          ),
+          Text(
+            '$categoryName, ${item.unitOfMeasure}',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.disabledColor,
+            ),
+          ),
+        ],
+      );
+    }
 
     return ListRowCard(
-      leading: ItemAvatar(name: item.name),
+      leading: ItemAvatar(
+        name: item.name,
+        muted: !item.isActive,
+      ),
       title: item.name,
       titleStyle: TextStyle(color: textColor),
-      subtitle: '$categoryName, ${item.unitOfMeasure}',
-      subtitleStyle: subtitleStyle,
+      subtitle: subtitleWidget,
       trailing: item.isActive
           ? Text(
               '${item.sellingPrice.toDisplayString()} ${l10n.currencySymbol}',
@@ -294,24 +326,12 @@ class _ItemsList extends ConsumerWidget {
               ),
             )
           : (isOwner
-              ? Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    StatusChip(
-                      label: l10n.itemInactiveLabel,
-                      variant: StatusVariant.neutral,
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.restart_alt),
-                      tooltip: l10n.itemReactivateTitle,
-                      onPressed: () => _showReactivateDialog(context, ref, item),
-                    ),
-                  ],
+              ? IconButton(
+                  icon: const Icon(Icons.restart_alt),
+                  tooltip: l10n.itemReactivateTitle,
+                  onPressed: () => _showReactivateDialog(context, ref, item),
                 )
-              : StatusChip(
-                  label: l10n.itemInactiveLabel,
-                  variant: StatusVariant.neutral,
-                )),
+              : null),
       onTap: (isOwner && item.isActive) ? () => onItemTap(item.id) : null,
     );
   }

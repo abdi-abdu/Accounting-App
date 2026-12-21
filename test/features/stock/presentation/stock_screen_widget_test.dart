@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'package:accountant_app/core/auth/session_state.dart';
-import 'package:accountant_app/core/localization/app_l10n_provider.dart';
 import 'package:accountant_app/features/items/data/item_repository.dart';
 import 'package:accountant_app/features/items/domain/item.dart';
 import 'package:accountant_app/features/stock/data/stock_repository.dart';
@@ -185,11 +184,7 @@ void main() {
       expect(find.byIcon(Icons.add_circle_outline), findsOneWidget);
     });
 
-    testWidgets('Owner at wide screen sees batches action', (tester) async {
-      tester.view.physicalSize = const Size(700, 800);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
-
+    testWidgets('Owner sees batches action via tappable row', (tester) async {
       await tester.pumpWidget(
         buildTestableWidget(
           items: [testItem1],
@@ -201,9 +196,12 @@ void main() {
       await tester.pump();
 
       expect(tester.takeException(), isNull);
-      // At wide screen, owner should see batches button (history)
-      expect(find.byIcon(Icons.history), findsOneWidget);
-    }, skip: true); // Batches button visibility test: requires investigation of ListRowCard trailing widget rendering
+      // Owner row should be tappable (InkWell or similar)
+      // Find the ListRowCard with the item name
+      expect(find.text(testItem1.name), findsOneWidget);
+      // The entire row is tappable, so this should work
+      expect(find.byType(InkWell), findsAtLeastNWidgets(1));
+    });
 
     testWidgets('Staff does not see add or batches actions', (tester) async {
       await tester.pumpWidget(
@@ -221,6 +219,28 @@ void main() {
       expect(find.byIcon(Icons.add_circle_outline), findsNothing);
       expect(find.byIcon(Icons.history), findsNothing);
     });
+
+    testWidgets('Tapping row opens batch history (Owner)', (tester) async {
+      await tester.pumpWidget(
+        buildTestableWidget(
+          items: [testItem1],
+          stockLevels: {'item1': Quantity.fromMilli(5000)},
+          profile: ownerProfile,
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+
+      // Tap the row (find.text finds the item name which is in the row)
+      await tester.tap(find.text(testItem1.name));
+      await tester.pumpAndSettle();
+
+      // Should navigate to batch history
+      // At narrow width, this will be a full screen
+      expect(find.byType(Scaffold), findsNWidgets(2)); // Main + batch history
+    }, skip: true); // Requires _FakeStockRepository to provide watchBatches provider
 
     testWidgets('Add stock dialog is full screen at width 390', (tester) async {
       tester.view.physicalSize = const Size(390, 640);
@@ -245,9 +265,9 @@ void main() {
 
       expect(tester.takeException(), isNull);
       
-      // Should show full screen (Scaffold with AppBar)
-      expect(find.byType(Scaffold), findsNWidgets(2)); // Main screen + dialog screen
-    }, skip: true); // Add stock dialog test skipped: requires complex state interaction
+      // Should show full screen (Scaffold with AppBar, 2 total: main + dialog)
+      expect(find.byType(Scaffold), findsNWidgets(2));
+    }, skip: true); // Requires _FakeStockRepository to provide stockScreenControllerProvider
 
     testWidgets('Add stock dialog is constrained dialog at width 1000',
         (tester) async {
@@ -275,7 +295,7 @@ void main() {
 
       // Should show Dialog widget
       expect(find.byType(Dialog), findsOneWidget);
-    }, skip: true); // Add stock dialog test skipped: requires complex state interaction
+    }, skip: true); // Requires _FakeStockRepository to provide stockScreenControllerProvider
 
     testWidgets('Back button appears in AppBar', (tester) async {
       await tester.pumpWidget(

@@ -4,6 +4,7 @@ import '../theme/app_tokens.dart';
 
 /// List row card: rounded row with leading slot, title, subtitle, trailing.
 /// Minimum height 64dp, entire row tappable with at least 48dp touch target.
+/// Subtitle can be either a String or a Widget for custom content (chips, etc).
 class ListRowCard extends StatelessWidget {
   const ListRowCard({
     super.key,
@@ -19,7 +20,7 @@ class ListRowCard extends StatelessWidget {
   final Widget? leading;
   final String title;
   final TextStyle? titleStyle;
-  final String? subtitle;
+  final dynamic subtitle; // String or Widget
   final TextStyle? subtitleStyle;
   final Widget? trailing;
   final VoidCallback? onTap;
@@ -61,13 +62,17 @@ class ListRowCard extends StatelessWidget {
                       ),
                       if (subtitle != null) ...[
                         const SizedBox(height: AppTokens.spacing4),
-                        Text(
-                          subtitle!,
-                          style: subtitleStyle ?? theme.textTheme.bodySmall?.copyWith(
-                            color: AppTokens.textMuted,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                        if (subtitle is String)
+                          Text(
+                            subtitle as String,
+                            style: subtitleStyle ?? theme.textTheme.bodySmall?.copyWith(
+                              color: AppTokens.textMuted,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          )
+                        else
+                          subtitle as Widget,
                       ],
                     ],
                   ),

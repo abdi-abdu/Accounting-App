@@ -177,6 +177,19 @@ class AppLocalizationsAm extends AppLocalizations {
   String get categoryInactiveLabel => 'የተቦዘነ';
 
   @override
+  String categoriesActiveHeading(int count) {
+    return 'ንቁ ምድቦች ($count)';
+  }
+
+  @override
+  String categoriesInactiveHeading(int count) {
+    return 'የተቦዘኑ ምድቦች ($count)';
+  }
+
+  @override
+  String get categoriesNoInactive => 'የተቦዘኑ ምድቦች የሉም';
+
+  @override
   String get categoryReactivateTitle => 'ምድብን አንቀሳቅስ';
 
   @override

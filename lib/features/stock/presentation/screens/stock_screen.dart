@@ -11,7 +11,6 @@ import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/item_avatar.dart';
 import '../../../../core/widgets/list_row_card.dart';
 import '../../../../core/widgets/loading_view.dart';
-import '../../../../core/widgets/status_chip.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared_models/money.dart';
 import '../../../../shared_models/money_quantity.dart';
@@ -191,78 +190,83 @@ class _StockRow extends ConsumerWidget {
     // Classify stock status
     final status = _classifyStatus(stockLevel, item.reorderThreshold);
 
-    // Trailing content: Status chip + (Owner only) add and batches buttons
-    // At very narrow widths (< 360), show only the add button to avoid overflow
-    // Status goes in subtitle with bullet separator
-    Widget? trailing;
-    if (isOwner) {
-      // Check if we're at a very narrow width
-      final screenWidth = MediaQuery.of(context).size.width;
-      if (screenWidth < 360) {
-        // Very narrow: show only add button in trailing
-        trailing = IconButton(
-          icon: const Icon(Icons.add_circle_outline),
-          tooltip: l10n.stockAddButton,
-          onPressed: () => _showAddStockDialog(context, ref),
-        );
-      } else if (screenWidth < 500) {
-        // Narrow: show add and batches, status in subtitle
-        trailing = Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IconButton(
-              icon: const Icon(Icons.add_circle_outline),
-              tooltip: l10n.stockAddButton,
-              onPressed: () => _showAddStockDialog(context, ref),
-            ),
-            IconButton(
-              icon: const Icon(Icons.history),
-              tooltip: l10n.stockBatchesButton,
-              onPressed: () => _showBatchesDialog(context, ref),
-            ),
-          ],
-        );
-      } else {
-        // Wider screens: show all in trailing
-        trailing = Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            StatusChip(
-              label: _getStatusLabel(l10n, status),
-              variant: _getStatusVariant(status),
-            ),
-            IconButton(
-              icon: const Icon(Icons.add_circle_outline),
-              tooltip: l10n.stockAddButton,
-              onPressed: () => _showAddStockDialog(context, ref),
-            ),
-            IconButton(
-              icon: const Icon(Icons.history),
-              tooltip: l10n.stockBatchesButton,
-              onPressed: () => _showBatchesDialog(context, ref),
-            ),
-          ],
-        );
-      }
-    } else {
-      // Staff: only status chip
-      trailing = StatusChip(
-        label: _getStatusLabel(l10n, status),
-        variant: _getStatusVariant(status),
-      );
+    // Get status color
+    final Color statusColor;
+    switch (status) {
+      case StockStatus.ok:
+        statusColor = AppTokens.success;
+        break;
+      case StockStatus.low:
+        statusColor = AppTokens.warning;
+        break;
+      case StockStatus.outOfStock:
+        statusColor = AppTokens.error;
+        break;
     }
 
-    // Build subtitle with quantity and unit, plus status at narrow widths for Owner
-    final screenWidth = MediaQuery.of(context).size.width;
-    final subtitle = (isOwner && screenWidth < 500)
-        ? '${stockLevel.toDisplayString()} $unitLabel • ${_getStatusLabel(l10n, status)}'
-        : '${stockLevel.toDisplayString()} $unitLabel';
+    // Status label text (shown only for warning and danger)
+    final statusText = _getStatusLabel(l10n, status);
+    final showStatusText = status != StockStatus.ok;
 
-    return ListRowCard(
-      leading: ItemAvatar(name: item.name),
-      title: item.name,
-      subtitle: subtitle,
-      trailing: trailing,
+    // Trailing content: (Owner only) add button always visible
+    Widget? trailing;
+    if (isOwner) {
+      trailing = IconButton(
+        icon: const Icon(Icons.add_circle_outline),
+        tooltip: l10n.stockAddButton,
+        onPressed: () => _showAddStockDialog(context, ref),
+      );
+    } else {
+      // Staff: no trailing
+      trailing = null;
+    }
+
+    // Build subtitle widget with colored dot, quantity, and optional status text
+    final subtitleWidget = Wrap(
+      spacing: AppTokens.spacing8,
+      runSpacing: AppTokens.spacing4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Tooltip(
+          message: statusText,
+          child: Container(
+            width: 10,
+            height: 10,
+            decoration: BoxDecoration(
+              color: statusColor,
+              shape: BoxShape.circle,
+            ),
+          ),
+        ),
+        Text(
+          showStatusText
+              ? '${stockLevel.toDisplayString()} $unitLabel • $statusText'
+              : '${stockLevel.toDisplayString()} $unitLabel',
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: AppTokens.textMuted,
+          ),
+        ),
+      ],
+    );
+
+    // Owner: entire row is tappable to open batch history
+    final onTap = isOwner ? () => _showBatchesDialog(context, ref) : null;
+    
+    // Semantic label for accessibility (always includes status)
+    final semanticLabel = isOwner 
+        ? '${item.name}, $statusText, ${stockLevel.toDisplayString()} $unitLabel, tap to view batch history'
+        : '${item.name}, $statusText, ${stockLevel.toDisplayString()} $unitLabel';
+
+    return Semantics(
+      label: semanticLabel,
+      button: isOwner,
+      child: ListRowCard(
+        leading: ItemAvatar(name: item.name),
+        title: item.name,
+        subtitle: subtitleWidget,
+        trailing: trailing,
+        onTap: onTap,
+      ),
     );
   }
 
@@ -291,14 +295,6 @@ class _StockRow extends ConsumerWidget {
       return StockStatus.low;
     }
     return StockStatus.ok;
-  }
-
-  StatusVariant _getStatusVariant(StockStatus status) {
-    switch (status) {
-      case StockStatus.outOfStock: return StatusVariant.danger;
-      case StockStatus.low: return StatusVariant.warning;
-      case StockStatus.ok: return StatusVariant.ok;
-    }
   }
 
   String _getStatusLabel(AppLocalizations l10n, StockStatus status) {
@@ -870,25 +866,19 @@ class _BatchHistoryDialog extends ConsumerWidget {
                       final batch = batches[index];
                       final canVoid = !batch.isVoided && !batch.isTouched;
 
-                      return Card(
-                        color: batch.isVoided
-                            ? Theme.of(context).disabledColor.withValues(alpha: 0.1)
-                            : null,
-                        child: ListTile(
-                          title: Text(
-                            '${l10n.stockBatchReceivedLabel}: ${batch.quantityReceived.toDisplayString()}',
-                          ),
-                          subtitle: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                  '${l10n.stockBatchRemainingLabel}: ${batch.quantityRemaining.toDisplayString()}'),
-                              if (batch.costPerUnit != null)
-                                Text(
-                                    '${l10n.stockBatchCostLabel}: ${batch.costPerUnit!.toDisplayString()}'),
-                              Text(_getBatchStatusLabel(l10n, batch)),
-                            ],
-                          ),
+                      // Build subtitle lines
+                      final subtitleLines = [
+                        '${l10n.stockBatchRemainingLabel}: ${batch.quantityRemaining.toDisplayString()}',
+                        if (batch.costPerUnit != null)
+                          '${l10n.stockBatchCostLabel}: ${batch.costPerUnit!.toDisplayString()}',
+                        _getBatchStatusLabel(l10n, batch),
+                      ].join('\n');
+
+                      return Opacity(
+                        opacity: batch.isVoided ? 0.5 : 1.0,
+                        child: ListRowCard(
+                          title: '${l10n.stockBatchReceivedLabel}: ${batch.quantityReceived.toDisplayString()}',
+                          subtitle: subtitleLines,
                           trailing: canVoid
                               ? IconButton(
                                   icon: const Icon(Icons.delete_outline),
@@ -1015,25 +1005,19 @@ class _BatchHistoryFullScreen extends ConsumerWidget {
               final batch = batches[index];
               final canVoid = !batch.isVoided && !batch.isTouched;
 
-              return Card(
-                color: batch.isVoided
-                    ? Theme.of(context).disabledColor.withValues(alpha: 0.1)
-                    : null,
-                child: ListTile(
-                  title: Text(
-                    '${l10n.stockBatchReceivedLabel}: ${batch.quantityReceived.toDisplayString()}',
-                  ),
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                          '${l10n.stockBatchRemainingLabel}: ${batch.quantityRemaining.toDisplayString()}'),
-                      if (batch.costPerUnit != null)
-                        Text(
-                            '${l10n.stockBatchCostLabel}: ${batch.costPerUnit!.toDisplayString()}'),
-                      Text(_getBatchStatusLabel(l10n, batch)),
-                    ],
-                  ),
+              // Build subtitle lines
+              final subtitleLines = [
+                '${l10n.stockBatchRemainingLabel}: ${batch.quantityRemaining.toDisplayString()}',
+                if (batch.costPerUnit != null)
+                  '${l10n.stockBatchCostLabel}: ${batch.costPerUnit!.toDisplayString()}',
+                _getBatchStatusLabel(l10n, batch),
+              ].join('\n');
+
+              return Opacity(
+                opacity: batch.isVoided ? 0.5 : 1.0,
+                child: ListRowCard(
+                  title: '${l10n.stockBatchReceivedLabel}: ${batch.quantityReceived.toDisplayString()}',
+                  subtitle: subtitleLines,
                   trailing: canVoid
                       ? IconButton(
                           icon: const Icon(Icons.delete_outline),

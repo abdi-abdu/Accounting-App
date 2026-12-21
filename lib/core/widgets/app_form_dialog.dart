@@ -92,7 +92,7 @@ class AppFormDialog {
 }
 
 /// Full-screen form for compact widths
-class _FullScreenForm extends ConsumerWidget {
+class _FullScreenForm extends StatelessWidget {
   const _FullScreenForm({
     required this.title,
     required this.content,
@@ -104,16 +104,14 @@ class _FullScreenForm extends ConsumerWidget {
   final List<Widget> actions;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = ref.watch(appL10nProvider);
-    
+  Widget build(BuildContext context) {
     return PopScope(
       canPop: true,
       child: Scaffold(
         appBar: AppBar(
           leading: IconButton(
             icon: const Icon(Icons.close),
-            tooltip: l10n.formCloseTooltip,
+            tooltip: 'Close',
             onPressed: () => Navigator.of(context).pop(),
           ),
           title: Text(title),

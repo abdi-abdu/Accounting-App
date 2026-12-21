@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'package:accountant_app/core/auth/session_state.dart';
-import 'package:accountant_app/core/localization/app_l10n_provider.dart';
 import 'package:accountant_app/features/categories/data/category_repository.dart';
 import 'package:accountant_app/features/categories/domain/category.dart';
 import 'package:accountant_app/features/categories/presentation/screens/categories_screen.dart';

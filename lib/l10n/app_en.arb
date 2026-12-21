@@ -85,6 +85,17 @@
   },
   "categoryShowInactive": "Show inactive",
   "categoryInactiveLabel": "Inactive",
+  "categoriesActiveHeading": "Active categories ({count})",
+  "@categoriesActiveHeading": {
+    "description": "Section heading for active categories",
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "categoriesInactiveHeading": "Inactive categories ({count})",
+  "@categoriesInactiveHeading": {
+    "description": "Section heading for inactive categories",
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "categoriesNoInactive": "No inactive categories",
   "categoryReactivateTitle": "Reactivate category",
   "categoryReactivateConflict": "Cannot reactivate \"{name}\": a category named \"{existingName}\" is already active.",
   "@categoryReactivateConflict": {

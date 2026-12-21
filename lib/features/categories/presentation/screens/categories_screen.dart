@@ -7,6 +7,7 @@ import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/back_button.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/error_view.dart';
+import '../../../../core/widgets/item_avatar.dart';
 import '../../../../core/widgets/list_row_card.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../../../../core/widgets/status_chip.dart';
@@ -196,7 +197,7 @@ class _CategoriesList extends ConsumerWidget {
               vertical: AppTokens.spacing8,
             ),
             child: Text(
-              l10n.itemsActiveHeading(activeCategories.length),
+              l10n.categoriesActiveHeading(activeCategories.length),
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
@@ -214,7 +215,7 @@ class _CategoriesList extends ConsumerWidget {
               vertical: AppTokens.spacing8,
             ),
             child: Text(
-              l10n.itemsInactiveHeading(inactiveCategories.length),
+              l10n.categoriesInactiveHeading(inactiveCategories.length),
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
@@ -227,7 +228,7 @@ class _CategoriesList extends ConsumerWidget {
                 vertical: AppTokens.spacing8,
               ),
               child: Text(
-                l10n.itemsNoInactiveNote,
+                l10n.categoriesNoInactive,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.textTheme.bodySmall?.color,
                 ),
@@ -283,26 +284,29 @@ class _CategoryRow extends ConsumerWidget {
     // Grey out inactive categories
     final textColor = category.isActive ? null : theme.disabledColor;
 
-    // Letter avatar from category name
-    final avatarLetter = category.name.isNotEmpty
-        ? category.name.substring(0, 1).toUpperCase()
-        : '?';
+    // Build subtitle widget with chip for inactive categories
+    final Widget? subtitleWidget = category.isActive
+        ? null
+        : Wrap(
+            spacing: AppTokens.spacing8,
+            runSpacing: AppTokens.spacing4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              StatusChip(
+                label: l10n.categoryInactiveLabel,
+                variant: StatusVariant.neutral,
+              ),
+            ],
+          );
 
     return ListRowCard(
-      leading: CircleAvatar(
-        backgroundColor: category.isActive
-            ? AppTokens.primaryContainer
-            : theme.disabledColor.withValues(alpha: 0.2),
-        child: Text(
-          avatarLetter,
-          style: TextStyle(
-            color: category.isActive ? AppTokens.primaryTeal : theme.disabledColor,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+      leading: ItemAvatar(
+        name: category.name,
+        muted: !category.isActive,
       ),
       title: category.name,
       titleStyle: TextStyle(color: textColor),
+      subtitle: subtitleWidget,
       trailing: category.isActive
           ? (isOwner
               ? IconButton(
@@ -312,24 +316,12 @@ class _CategoryRow extends ConsumerWidget {
                 )
               : null)
           : (isOwner
-              ? Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    StatusChip(
-                      label: l10n.categoryInactiveLabel,
-                      variant: StatusVariant.neutral,
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.restart_alt),
-                      tooltip: l10n.categoryReactivateTitle,
-                      onPressed: () => _showReactivateDialog(context, ref),
-                    ),
-                  ],
+              ? IconButton(
+                  icon: const Icon(Icons.restart_alt),
+                  tooltip: l10n.categoryReactivateTitle,
+                  onPressed: () => _showReactivateDialog(context, ref),
                 )
-              : StatusChip(
-                  label: l10n.categoryInactiveLabel,
-                  variant: StatusVariant.neutral,
-                )),
+              : null),
       onTap: (isOwner && category.isActive) ? () => _showRenameDialog(context) : null,
     );
   }

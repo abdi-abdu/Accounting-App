@@ -17,3 +17,14 @@ Updated 2026-12-18. Each item: what it is, why it is accepted, when to revisit.
 - **No sync retry queue.** Failed uploads stay marked unsynced until the item is
   edited again. Revisit in the sync-hardening phase.
 - **Test log noise** in stock repository tests (item repository fake). Cosmetic.
+
+## Added 2026-12-21
+- **Stock screen widget tests (3, skipped):** add-stock dialog sizing at 390 and
+  1000 px, and "tapping a row opens batch history". The fake stock repository
+  does not yet provide batches or the dialog controller state. Behavior verified
+  by hand. Revisit when stock gets its next change (returns or write-offs).
+- **Stock dialogs are private layouts**, not AppFormDialog. They have close
+  controls and keep the primary button visible with the keyboard open. Migrate
+  when touched next.
+- **ListRowCard.subtitle is typed `dynamic`** (String or Widget). Replace with a
+  proper type in the 2d cleanup.

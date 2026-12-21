@@ -400,6 +400,24 @@ abstract class AppLocalizations {
   /// **'Inactive'**
   String get categoryInactiveLabel;
 
+  /// Section heading for active categories
+  ///
+  /// In en, this message translates to:
+  /// **'Active categories ({count})'**
+  String categoriesActiveHeading(int count);
+
+  /// Section heading for inactive categories
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive categories ({count})'**
+  String categoriesInactiveHeading(int count);
+
+  /// No description provided for @categoriesNoInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'No inactive categories'**
+  String get categoriesNoInactive;
+
   /// No description provided for @categoryReactivateTitle.
   ///
   /// In en, this message translates to:

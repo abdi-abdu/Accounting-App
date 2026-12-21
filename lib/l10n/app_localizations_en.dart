@@ -177,6 +177,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoryInactiveLabel => 'Inactive';
 
   @override
+  String categoriesActiveHeading(int count) {
+    return 'Active categories ($count)';
+  }
+
+  @override
+  String categoriesInactiveHeading(int count) {
+    return 'Inactive categories ($count)';
+  }
+
+  @override
+  String get categoriesNoInactive => 'No inactive categories';
+
+  @override
   String get categoryReactivateTitle => 'Reactivate category';
 
   @override

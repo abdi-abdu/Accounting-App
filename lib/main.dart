@@ -28,6 +28,19 @@ Future<void> main() async {
       // Print first 6 stack frames
       final stackLines = details.stack.toString().split('\n').take(6).join('\n');
       debugPrint(stackLines);
+      
+      // For FlutterError, also print diagnostics
+      if (details.exception is FlutterError) {
+        try {
+          final diagnostics = (details.exception as FlutterError).diagnostics;
+          final diagnosticsLimit = diagnostics.length > 8 ? 8 : diagnostics.length;
+          for (var i = 0; i < diagnosticsLimit; i++) {
+            debugPrint('  ${diagnostics[i].toString()}');
+          }
+        } catch (_) {
+          // Silently ignore if diagnostics can't be printed
+        }
+      }
     };
 
     PlatformDispatcher.instance.onError = (error, stack) {
