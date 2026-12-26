@@ -602,4 +602,51 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get homeQuickActions => 'ፈጣን እርምጃዎች';
+
+  @override
+  String get authErrorInvalidCredentials =>
+      'ልክ ያልሆነ ኢሜይል ወይም የይለፍ ቃል። እባክዎ ያረጋግጡ እና እንደገና ይሞክሩ።';
+
+  @override
+  String get authErrorEmailNotConfirmed =>
+      'ከመግባትዎ በፊት እባክዎ የኢሜይል አድራሻዎን ያረጋግጡ። የማረጋገጫውን ማገናኛ ለማግኘት የመልእክት ሳጥንዎን ይመልከቱ።';
+
+  @override
+  String get authErrorUserAlreadyExists =>
+      'በዚህ ኢሜይል መለያ አስቀድሞ አለ። በምትኩ መግባትን ይሞክሩ።';
+
+  @override
+  String get authErrorWeakPassword =>
+      'የይለፍ ቃሉ በጣም ደካማ ነው። እባክዎ ቢያንስ 6 ፊደሎችን ይጠቀሙ።';
+
+  @override
+  String get authErrorRateLimited => 'ብዙ ሙከራዎች። እባክዎ ትንሽ ይጠብቁ እና እንደገና ይሞክሩ።';
+
+  @override
+  String get authErrorNetwork =>
+      'የኔትወርክ ስህተት። እባክዎ የበይነመረብ ግንኙነትዎን ያረጋግጡ እና እንደገና ይሞክሩ።';
+
+  @override
+  String get authErrorUnknown => 'ያልተጠበቀ ስህተት ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።';
+
+  @override
+  String get authErrorEmailRequired => 'ኢሜይል ያስፈልጋል።';
+
+  @override
+  String get authErrorEmailInvalid => 'እባክዎ ትክክለኛ የኢሜይል አድራሻ ያስገቡ።';
+
+  @override
+  String get authErrorPasswordTooShort => 'የይለፍ ቃል ቢያንስ 6 ፊደሎች መሆን አለበት።';
+
+  @override
+  String get authErrorBusinessNameRequired => 'የንግድ ስም ያስፈልጋል።';
+
+  @override
+  String get authErrorFullNameRequired => 'ሙሉ ስም ያስፈልጋል።';
+
+  @override
+  String get passwordVisibilityShow => 'የይለፍ ቃል አሳይ';
+
+  @override
+  String get passwordVisibilityHide => 'የይለፍ ቃል ደብቅ';
 }

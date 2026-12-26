@@ -217,5 +217,62 @@
   "homeQuickActions": "ፈጣን እርምጃዎች",
   "@homeQuickActions": {
     "description": "Best-effort translation, needs native-speaker review"
+  },
+
+  "authErrorInvalidCredentials": "ልክ ያልሆነ ኢሜይል ወይም የይለፍ ቃል። እባክዎ ያረጋግጡ እና እንደገና ይሞክሩ።",
+  "@authErrorInvalidCredentials": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "authErrorEmailNotConfirmed": "ከመግባትዎ በፊት እባክዎ የኢሜይል አድራሻዎን ያረጋግጡ። የማረጋገጫውን ማገናኛ ለማግኘት የመልእክት ሳጥንዎን ይመልከቱ።",
+  "@authErrorEmailNotConfirmed": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "authErrorUserAlreadyExists": "በዚህ ኢሜይል መለያ አስቀድሞ አለ። በምትኩ መግባትን ይሞክሩ።",
+  "@authErrorUserAlreadyExists": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "authErrorWeakPassword": "የይለፍ ቃሉ በጣም ደካማ ነው። እባክዎ ቢያንስ 6 ፊደሎችን ይጠቀሙ።",
+  "@authErrorWeakPassword": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "authErrorRateLimited": "ብዙ ሙከራዎች። እባክዎ ትንሽ ይጠብቁ እና እንደገና ይሞክሩ።",
+  "@authErrorRateLimited": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "authErrorNetwork": "የኔትወርክ ስህተት። እባክዎ የበይነመረብ ግንኙነትዎን ያረጋግጡ እና እንደገና ይሞክሩ።",
+  "@authErrorNetwork": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "authErrorUnknown": "ያልተጠበቀ ስህተት ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።",
+  "@authErrorUnknown": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "authErrorEmailRequired": "ኢሜይል ያስፈልጋል።",
+  "@authErrorEmailRequired": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "authErrorEmailInvalid": "እባክዎ ትክክለኛ የኢሜይል አድራሻ ያስገቡ።",
+  "@authErrorEmailInvalid": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "authErrorPasswordTooShort": "የይለፍ ቃል ቢያንስ 6 ፊደሎች መሆን አለበት።",
+  "@authErrorPasswordTooShort": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "authErrorBusinessNameRequired": "የንግድ ስም ያስፈልጋል።",
+  "@authErrorBusinessNameRequired": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "authErrorFullNameRequired": "ሙሉ ስም ያስፈልጋል።",
+  "@authErrorFullNameRequired": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "passwordVisibilityShow": "የይለፍ ቃል አሳይ",
+  "@passwordVisibilityShow": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "passwordVisibilityHide": "የይለፍ ቃል ደብቅ",
+  "@passwordVisibilityHide": {
+    "description": "Best-effort translation, needs native-speaker review"
   }
 }

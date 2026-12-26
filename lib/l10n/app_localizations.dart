@@ -1197,6 +1197,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quick actions'**
   String get homeQuickActions;
+
+  /// No description provided for @authErrorInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid email or password. Please check and try again.'**
+  String get authErrorInvalidCredentials;
+
+  /// No description provided for @authErrorEmailNotConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Please confirm your email address before signing in. Check your inbox for the confirmation link.'**
+  String get authErrorEmailNotConfirmed;
+
+  /// No description provided for @authErrorUserAlreadyExists.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this email already exists. Try signing in instead.'**
+  String get authErrorUserAlreadyExists;
+
+  /// No description provided for @authErrorWeakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password is too weak. Please use at least 6 characters.'**
+  String get authErrorWeakPassword;
+
+  /// No description provided for @authErrorRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait a moment and try again.'**
+  String get authErrorRateLimited;
+
+  /// No description provided for @authErrorNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Network error. Please check your internet connection and try again.'**
+  String get authErrorNetwork;
+
+  /// No description provided for @authErrorUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'An unexpected error occurred. Please try again.'**
+  String get authErrorUnknown;
+
+  /// No description provided for @authErrorEmailRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Email is required.'**
+  String get authErrorEmailRequired;
+
+  /// No description provided for @authErrorEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid email address.'**
+  String get authErrorEmailInvalid;
+
+  /// No description provided for @authErrorPasswordTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 6 characters.'**
+  String get authErrorPasswordTooShort;
+
+  /// No description provided for @authErrorBusinessNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Business name is required.'**
+  String get authErrorBusinessNameRequired;
+
+  /// No description provided for @authErrorFullNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name is required.'**
+  String get authErrorFullNameRequired;
+
+  /// No description provided for @passwordVisibilityShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get passwordVisibilityShow;
+
+  /// No description provided for @passwordVisibilityHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get passwordVisibilityHide;
 }
 
 class _AppLocalizationsDelegate

@@ -220,5 +220,62 @@
   "homeQuickActions": "Gocha saffisaa",
   "@homeQuickActions": {
     "description": "Best-effort translation, needs native-speaker review"
+  },
+
+  "authErrorInvalidCredentials": "Imeelii ykn jecha iccitii sirrii miti. Maaloo mirkaneessi ergasii yaali.",
+  "@authErrorInvalidCredentials": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "authErrorEmailNotConfirmed": "Maaloo seenuu kee dura teessoo imeelii kee mirkaneessi. Hidhannoo mirkaneessaa argachuuf saanduqa ergaa kee ilaali.",
+  "@authErrorEmailNotConfirmed": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "authErrorUserAlreadyExists": "Akkaawuntiin imeelii kanaan duraan ni jira. Bakka buudhaan seenuun yaali.",
+  "@authErrorUserAlreadyExists": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "authErrorWeakPassword": "Jecha iccitii baay'ee dadhabaa dha. Maaloo yoo xiqqaate qubee 6 fayyadami.",
+  "@authErrorWeakPassword": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "authErrorRateLimited": "Yaaliin baay'ee. Maaloo xiqqoo eegi ergasii yaali.",
+  "@authErrorRateLimited": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "authErrorNetwork": "Dogoggora neetworkii. Maaloo walitti dhufeenya interneetii kee mirkaneessi ergasii yaali.",
+  "@authErrorNetwork": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "authErrorUnknown": "Dogoggorri hin eegamnetu uumameera. Maaloo irra deebi'ii yaali.",
+  "@authErrorUnknown": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "authErrorEmailRequired": "Imeeliin barbaachisaa dha.",
+  "@authErrorEmailRequired": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "authErrorEmailInvalid": "Maaloo teessoo imeelii sirrii galchi.",
+  "@authErrorEmailInvalid": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "authErrorPasswordTooShort": "Jecha iccitii yoo xiqqaate qubee 6 ta'uu qaba.",
+  "@authErrorPasswordTooShort": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "authErrorBusinessNameRequired": "Maqaan daldalaa barbaachisaa dha.",
+  "@authErrorBusinessNameRequired": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "authErrorFullNameRequired": "Maqaan guutuun barbaachisaa dha.",
+  "@authErrorFullNameRequired": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "passwordVisibilityShow": "Jecha iccitii agarsiisi",
+  "@passwordVisibilityShow": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "passwordVisibilityHide": "Jecha iccitii dhoksi",
+  "@passwordVisibilityHide": {
+    "description": "Best-effort translation, needs native-speaker review"
   }
 }

@@ -21,11 +21,11 @@ void main() {
 
     testWidgets('renders optional subtitle', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
+        MaterialApp(
           home: Scaffold(
-            body: ListRowCard(
+            body: ListRowCard.withTextSubtitle(
               title: 'Test Item',
-              subtitle: 'Subtitle text',
+              subtitleText: 'Subtitle text',
             ),
           ),
         ),
@@ -121,15 +121,15 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(360, 640));
       
       await tester.pumpWidget(
-        const MaterialApp(
+        MaterialApp(
           home: MediaQuery(
-            data: MediaQueryData(textScaler: TextScaler.linear(1.3)),
+            data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),
             child: Scaffold(
-              body: ListRowCard(
-                leading: Icon(Icons.inventory),
+              body: ListRowCard.withTextSubtitle(
+                leading: const Icon(Icons.inventory),
                 title: 'Very Long Item Name That Could Wrap',
-                subtitle: 'Subtitle with additional details',
-                trailing: Icon(Icons.chevron_right),
+                subtitleText: 'Subtitle with additional details',
+                trailing: const Icon(Icons.chevron_right),
               ),
             ),
           ),

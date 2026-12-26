@@ -10,6 +10,9 @@ import 'package:accountant_app/features/categories/presentation/screens/categori
 import 'package:accountant_app/features/items/data/item_repository.dart';
 import 'package:accountant_app/features/items/domain/item.dart';
 import 'package:accountant_app/features/items/presentation/screens/items_screen.dart';
+import 'package:accountant_app/features/onboarding/presentation/screens/login_screen.dart';
+import 'package:accountant_app/features/onboarding/presentation/screens/signup_screen.dart';
+import 'package:accountant_app/features/onboarding/presentation/screens/business_setup_screen.dart';
 import 'package:accountant_app/features/stock/data/stock_repository.dart';
 import 'package:accountant_app/features/stock/presentation/screens/stock_screen.dart';
 import 'package:accountant_app/features/more/presentation/screens/more_screen.dart';
@@ -344,7 +347,100 @@ void main() {
         }
       }
     }
+
+    // Auth screens with error banners at selected widths
+    for (final width in widths) {
+      for (final locale in locales) {
+        testWidgets(
+          'Login with error at $width/${locale.languageCode} no overflow',
+          (tester) async {
+            tester.view.physicalSize = Size(width, 800);
+            tester.view.devicePixelRatio = 1.0;
+            addTearDown(tester.view.reset);
+
+            await tester.pumpWidget(
+              _buildAuthTestableWidget(
+                screen: const LoginScreen(),
+                locale: locale,
+                width: width,
+              ),
+            );
+            await tester.pump();
+            expect(tester.takeException(), isNull);
+          },
+        );
+
+        testWidgets(
+          'SignUp with error at $width/${locale.languageCode} no overflow',
+          (tester) async {
+            tester.view.physicalSize = Size(width, 800);
+            tester.view.devicePixelRatio = 1.0;
+            addTearDown(tester.view.reset);
+
+            await tester.pumpWidget(
+              _buildAuthTestableWidget(
+                screen: const SignUpScreen(),
+                locale: locale,
+                width: width,
+              ),
+            );
+            await tester.pump();
+            expect(tester.takeException(), isNull);
+          },
+        );
+
+        testWidgets(
+          'BusinessSetup with error at $width/${locale.languageCode} no overflow',
+          (tester) async {
+            tester.view.physicalSize = Size(width, 800);
+            tester.view.devicePixelRatio = 1.0;
+            addTearDown(tester.view.reset);
+
+            await tester.pumpWidget(
+              _buildAuthTestableWidget(
+                screen: const BusinessSetupScreen(),
+                locale: locale,
+                width: width,
+              ),
+            );
+            await tester.pump();
+            expect(tester.takeException(), isNull);
+          },
+        );
+      }
+    }
   });
+}
+
+Widget _buildAuthTestableWidget({
+  required Widget screen,
+  required Locale locale,
+  required double width,
+}) {
+  final materialSupportsLocale =
+      GlobalMaterialLocalizations.delegate.isSupported(locale);
+  final frameworkLocale =
+      materialSupportsLocale ? locale : const Locale('en');
+
+  return ProviderScope(
+    child: MediaQuery(
+      data: MediaQueryData(
+        size: Size(width, 800),
+        textScaler: TextScaler.linear(1.3),
+      ),
+      child: MaterialApp(
+        locale: frameworkLocale,
+        localizationsDelegates: [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: [Locale('en'), Locale('am'), Locale('om')],
+        home: screen,
+      ),
+    ),
+  );
 }
 
 // Fake implementations

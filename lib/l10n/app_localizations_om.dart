@@ -614,4 +614,55 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get homeQuickActions => 'Gocha saffisaa';
+
+  @override
+  String get authErrorInvalidCredentials =>
+      'Imeelii ykn jecha iccitii sirrii miti. Maaloo mirkaneessi ergasii yaali.';
+
+  @override
+  String get authErrorEmailNotConfirmed =>
+      'Maaloo seenuu kee dura teessoo imeelii kee mirkaneessi. Hidhannoo mirkaneessaa argachuuf saanduqa ergaa kee ilaali.';
+
+  @override
+  String get authErrorUserAlreadyExists =>
+      'Akkaawuntiin imeelii kanaan duraan ni jira. Bakka buudhaan seenuun yaali.';
+
+  @override
+  String get authErrorWeakPassword =>
+      'Jecha iccitii baay\'ee dadhabaa dha. Maaloo yoo xiqqaate qubee 6 fayyadami.';
+
+  @override
+  String get authErrorRateLimited =>
+      'Yaaliin baay\'ee. Maaloo xiqqoo eegi ergasii yaali.';
+
+  @override
+  String get authErrorNetwork =>
+      'Dogoggora neetworkii. Maaloo walitti dhufeenya interneetii kee mirkaneessi ergasii yaali.';
+
+  @override
+  String get authErrorUnknown =>
+      'Dogoggorri hin eegamnetu uumameera. Maaloo irra deebi\'ii yaali.';
+
+  @override
+  String get authErrorEmailRequired => 'Imeeliin barbaachisaa dha.';
+
+  @override
+  String get authErrorEmailInvalid => 'Maaloo teessoo imeelii sirrii galchi.';
+
+  @override
+  String get authErrorPasswordTooShort =>
+      'Jecha iccitii yoo xiqqaate qubee 6 ta\'uu qaba.';
+
+  @override
+  String get authErrorBusinessNameRequired =>
+      'Maqaan daldalaa barbaachisaa dha.';
+
+  @override
+  String get authErrorFullNameRequired => 'Maqaan guutuun barbaachisaa dha.';
+
+  @override
+  String get passwordVisibilityShow => 'Jecha iccitii agarsiisi';
+
+  @override
+  String get passwordVisibilityHide => 'Jecha iccitii dhoksi';
 }

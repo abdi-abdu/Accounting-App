@@ -266,5 +266,20 @@
   },
   "homeRoleOwner": "Owner",
   "homeRoleStaff": "Staff",
-  "homeQuickActions": "Quick actions"
+  "homeQuickActions": "Quick actions",
+
+  "authErrorInvalidCredentials": "Invalid email or password. Please check and try again.",
+  "authErrorEmailNotConfirmed": "Please confirm your email address before signing in. Check your inbox for the confirmation link.",
+  "authErrorUserAlreadyExists": "An account with this email already exists. Try signing in instead.",
+  "authErrorWeakPassword": "Password is too weak. Please use at least 6 characters.",
+  "authErrorRateLimited": "Too many attempts. Please wait a moment and try again.",
+  "authErrorNetwork": "Network error. Please check your internet connection and try again.",
+  "authErrorUnknown": "An unexpected error occurred. Please try again.",
+  "authErrorEmailRequired": "Email is required.",
+  "authErrorEmailInvalid": "Please enter a valid email address.",
+  "authErrorPasswordTooShort": "Password must be at least 6 characters.",
+  "authErrorBusinessNameRequired": "Business name is required.",
+  "authErrorFullNameRequired": "Full name is required.",
+  "passwordVisibilityShow": "Show password",
+  "passwordVisibilityHide": "Hide password"
 }

@@ -20,10 +20,48 @@ class ListRowCard extends StatelessWidget {
   final Widget? leading;
   final String title;
   final TextStyle? titleStyle;
-  final dynamic subtitle; // String or Widget
+  final Widget? subtitle;
   final TextStyle? subtitleStyle;
   final Widget? trailing;
   final VoidCallback? onTap;
+
+  /// Factory constructor for a ListRowCard with text subtitle.
+  factory ListRowCard.withTextSubtitle({
+    Key? key,
+    Widget? leading,
+    required String title,
+    TextStyle? titleStyle,
+    String? subtitleText,
+    TextStyle? subtitleStyle,
+    Widget? trailing,
+    VoidCallback? onTap,
+  }) {
+    return ListRowCard(
+      key: key,
+      leading: leading,
+      title: title,
+      titleStyle: titleStyle,
+      subtitle: subtitleText != null
+          ? Builder(
+              builder: (context) {
+                final theme = Theme.of(context);
+                return Text(
+                  subtitleText,
+                  style: subtitleStyle ??
+                      theme.textTheme.bodySmall?.copyWith(
+                        color: AppTokens.textMuted,
+                      ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                );
+              },
+            )
+          : null,
+      subtitleStyle: subtitleStyle,
+      trailing: trailing,
+      onTap: onTap,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,17 +100,7 @@ class ListRowCard extends StatelessWidget {
                       ),
                       if (subtitle != null) ...[
                         const SizedBox(height: AppTokens.spacing4),
-                        if (subtitle is String)
-                          Text(
-                            subtitle as String,
-                            style: subtitleStyle ?? theme.textTheme.bodySmall?.copyWith(
-                              color: AppTokens.textMuted,
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          )
-                        else
-                          subtitle as Widget,
+                        subtitle!,
                       ],
                     ],
                   ),

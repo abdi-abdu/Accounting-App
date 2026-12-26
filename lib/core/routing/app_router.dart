@@ -13,6 +13,7 @@ import '../../features/onboarding/presentation/screens/splash_screen.dart';
 import '../../features/stock/presentation/screens/stock_screen.dart';
 import '../auth/session_state.dart';
 import '../navigation/app_shell.dart';
+import '../theme/app_tokens.dart';
 
 /// App router with StatefulShellRoute for authenticated shell routes.
 /// Shell routes (/home, /items, /stock, /more, /categories) show NavigationBar
@@ -122,7 +123,7 @@ class _ErrorScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline, size: 48, color: Colors.red),
+            const Icon(Icons.error_outline, size: 48, color: AppTokens.error),
             const SizedBox(height: 16),
             const Text('Sorry, that page could not be found.'),
             const SizedBox(height: 8),

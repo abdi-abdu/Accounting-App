@@ -607,4 +607,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeQuickActions => 'Quick actions';
+
+  @override
+  String get authErrorInvalidCredentials =>
+      'Invalid email or password. Please check and try again.';
+
+  @override
+  String get authErrorEmailNotConfirmed =>
+      'Please confirm your email address before signing in. Check your inbox for the confirmation link.';
+
+  @override
+  String get authErrorUserAlreadyExists =>
+      'An account with this email already exists. Try signing in instead.';
+
+  @override
+  String get authErrorWeakPassword =>
+      'Password is too weak. Please use at least 6 characters.';
+
+  @override
+  String get authErrorRateLimited =>
+      'Too many attempts. Please wait a moment and try again.';
+
+  @override
+  String get authErrorNetwork =>
+      'Network error. Please check your internet connection and try again.';
+
+  @override
+  String get authErrorUnknown =>
+      'An unexpected error occurred. Please try again.';
+
+  @override
+  String get authErrorEmailRequired => 'Email is required.';
+
+  @override
+  String get authErrorEmailInvalid => 'Please enter a valid email address.';
+
+  @override
+  String get authErrorPasswordTooShort =>
+      'Password must be at least 6 characters.';
+
+  @override
+  String get authErrorBusinessNameRequired => 'Business name is required.';
+
+  @override
+  String get authErrorFullNameRequired => 'Full name is required.';
+
+  @override
+  String get passwordVisibilityShow => 'Show password';
+
+  @override
+  String get passwordVisibilityHide => 'Hide password';
 }

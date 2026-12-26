@@ -876,9 +876,9 @@ class _BatchHistoryDialog extends ConsumerWidget {
 
                       return Opacity(
                         opacity: batch.isVoided ? 0.5 : 1.0,
-                        child: ListRowCard(
+                        child: ListRowCard.withTextSubtitle(
                           title: '${l10n.stockBatchReceivedLabel}: ${batch.quantityReceived.toDisplayString()}',
-                          subtitle: subtitleLines,
+                          subtitleText: subtitleLines,
                           trailing: canVoid
                               ? IconButton(
                                   icon: const Icon(Icons.delete_outline),
@@ -1015,9 +1015,9 @@ class _BatchHistoryFullScreen extends ConsumerWidget {
 
               return Opacity(
                 opacity: batch.isVoided ? 0.5 : 1.0,
-                child: ListRowCard(
+                child: ListRowCard.withTextSubtitle(
                   title: '${l10n.stockBatchReceivedLabel}: ${batch.quantityReceived.toDisplayString()}',
-                  subtitle: subtitleLines,
+                  subtitleText: subtitleLines,
                   trailing: canVoid
                       ? IconButton(
                           icon: const Icon(Icons.delete_outline),
