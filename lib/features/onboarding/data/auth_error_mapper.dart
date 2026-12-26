@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../domain/auth_failure.dart';
@@ -13,39 +14,46 @@ AuthFailure mapAuthError(Object error) {
     debugPrint('[Auth Error] $error');
   }
 
-  // AuthException from supabase_flutter
+  // (d) Network failures FIRST (before AuthException, since AuthRetryableFetchException extends AuthException)
+  if (error is AuthRetryableFetchException ||
+      error is SocketException ||
+      error is TimeoutException ||
+      error is HttpException ||
+      error is http.ClientException) {
+    return AuthFailure.network;
+  }
+
+  // AuthException and its subclasses from gotrue
   if (error is AuthException) {
     final message = error.message.toLowerCase();
-    final statusCode = error.statusCode;
+    final code = error.code;
+    final statusCode = error.statusCode != null ? int.tryParse(error.statusCode!) : null;
 
-    // Check status code first
-    if (statusCode != null) {
-      if (statusCode == 400) {
-        // 400 can be weak password, invalid credentials, or user already exists
-        if (message.contains('weak') || message.contains('password')) {
-          return AuthFailure.weakPassword;
-        }
-        if (message.contains('already') || message.contains('exist')) {
-          return AuthFailure.userAlreadyExists;
-        }
-        if (message.contains('invalid') || message.contains('credentials')) {
-          return AuthFailure.invalidCredentials;
-        }
-      }
-
-      if (statusCode == 422 || statusCode == 403) {
-        if (message.contains('email') && message.contains('confirm')) {
-          return AuthFailure.emailNotConfirmed;
-        }
+    // (a) Check the `code` field first (Supabase error codes)
+    if (code != null) {
+      if (code == 'invalid_credentials') {
         return AuthFailure.invalidCredentials;
       }
-
-      if (statusCode == 429) {
+      if (code == 'email_not_confirmed') {
+        return AuthFailure.emailNotConfirmed;
+      }
+      if (code == 'user_already_exists' || code == 'email_exists') {
+        return AuthFailure.userAlreadyExists;
+      }
+      if (code == 'weak_password') {
+        return AuthFailure.weakPassword;
+      }
+      if (code == 'over_request_rate_limit' || code == 'over_email_send_rate_limit') {
         return AuthFailure.rateLimited;
       }
     }
 
-    // Check message content for known patterns
+    // (b) Check statusCode
+    if (statusCode == 429) {
+      return AuthFailure.rateLimited;
+    }
+
+    // (c) Fall back to case-insensitive message text
     if (message.contains('invalid login') ||
         message.contains('invalid credentials') ||
         message.contains('invalid email or password')) {
@@ -58,14 +66,17 @@ AuthFailure mapAuthError(Object error) {
     }
 
     if (message.contains('user already registered') ||
-        message.contains('already registered')) {
+        message.contains('already registered') ||
+        message.contains('user already exists') ||
+        message.contains('already exists')) {
       return AuthFailure.userAlreadyExists;
     }
 
     if (message.contains('password') &&
         (message.contains('weak') ||
             message.contains('short') ||
-            message.contains('strength'))) {
+            message.contains('strength') ||
+            message.contains('validation failed'))) {
       return AuthFailure.weakPassword;
     }
 
@@ -76,16 +87,13 @@ AuthFailure mapAuthError(Object error) {
     return AuthFailure.unknown;
   }
 
-  // SocketException, TimeoutException, etc (network errors)
-  if (error is SocketException ||
-      error is TimeoutException ||
-      error is HttpException) {
-    return AuthFailure.network;
-  }
-
   // Check string representation for network-related keywords
   final errorString = error.toString().toLowerCase();
-  if (errorString.contains('network') ||
+  if (errorString.contains('failed to fetch') ||
+      errorString.contains('networkerror') ||
+      errorString.contains('err_internet_disconnected') ||
+      errorString.contains('xmlhttprequest') ||
+      errorString.contains('network') ||
       errorString.contains('socket') ||
       errorString.contains('timeout') ||
       errorString.contains('connection')) {
@@ -93,4 +101,13 @@ AuthFailure mapAuthError(Object error) {
   }
 
   return AuthFailure.unknown;
+}
+
+/// Returns true if the AuthResponse indicates an existing user
+/// (Supabase returns a user with empty identities when email is already registered and confirmed)
+bool isExistingUserResponse(AuthResponse response) {
+  final user = response.user;
+  if (user == null) return false;
+  final identities = user.identities;
+  return identities != null && identities.isEmpty;
 }

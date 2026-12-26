@@ -16,7 +16,7 @@ void main() {
           overrides: [
             authRepositoryProvider.overrideWith((_) => _FakeAuthRepository()),
           ],
-          child: MaterialApp(
+          child: const MaterialApp(
             localizationsDelegates: [
               AppLocalizations.delegate,
               GlobalMaterialLocalizations.delegate,
@@ -24,7 +24,7 @@ void main() {
               GlobalCupertinoLocalizations.delegate,
             ],
             supportedLocales: [Locale('en'), Locale('am'), Locale('om')],
-            home: const LoginScreen(),
+            home: LoginScreen(),
           ),
         ),
       );
@@ -64,7 +64,7 @@ void main() {
           overrides: [
             authRepositoryProvider.overrideWith((_) => fakeRepo),
           ],
-          child: MaterialApp(
+          child: const MaterialApp(
             localizationsDelegates: [
               AppLocalizations.delegate,
               GlobalMaterialLocalizations.delegate,
@@ -72,7 +72,7 @@ void main() {
               GlobalCupertinoLocalizations.delegate,
             ],
             supportedLocales: [Locale('en'), Locale('am'), Locale('om')],
-            home: const LoginScreen(),
+            home: LoginScreen(),
           ),
         ),
       );
@@ -115,7 +115,7 @@ void main() {
           overrides: [
             authRepositoryProvider.overrideWith((_) => fakeRepo),
           ],
-          child: MaterialApp(
+          child: const MaterialApp(
             localizationsDelegates: [
               AppLocalizations.delegate,
               GlobalMaterialLocalizations.delegate,
@@ -123,7 +123,7 @@ void main() {
               GlobalCupertinoLocalizations.delegate,
             ],
             supportedLocales: [Locale('en'), Locale('am'), Locale('om')],
-            home: const LoginScreen(),
+            home: LoginScreen(),
           ),
         ),
       );
@@ -151,6 +151,107 @@ void main() {
       // Repository should not have been called
       expect(fakeRepo.signInCalled, false);
     });
+
+    testWidgets('shows network error message when AuthRetryableFetchException is thrown', (tester) async {
+      final fakeRepo = _FakeAuthRepositoryWithNetworkError();
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            authRepositoryProvider.overrideWith((_) => fakeRepo),
+          ],
+          child: const MaterialApp(
+            localizationsDelegates: [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: [Locale('en'), Locale('am'), Locale('om')],
+            home: LoginScreen(),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      // Find email and password fields
+      final emailField = find.byWidgetPredicate(
+        (widget) => widget is TextField && widget.keyboardType == TextInputType.emailAddress,
+      );
+      final passwordField = find.byWidgetPredicate(
+        (widget) => widget is TextField && widget.obscureText == true,
+      );
+
+      // Enter valid credentials
+      await tester.enterText(emailField, 'test@example.com');
+      await tester.enterText(passwordField, 'password123');
+      await tester.pump();
+
+      // Tap sign in button
+      final signInButton = find.widgetWithText(FilledButton, 'Sign in');
+      await tester.tap(signInButton);
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+
+      // Wait for async operation
+      await tester.pumpAndSettle();
+
+      // Should show network error message
+      expect(find.text('Network error. Please check your internet connection and try again.'), findsOneWidget);
+    });
+
+    testWidgets('password field accepts edits after failed login', (tester) async {
+      final fakeRepo = _FakeAuthRepositoryWithInvalidCredentials();
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            authRepositoryProvider.overrideWith((_) => fakeRepo),
+          ],
+          child: const MaterialApp(
+            localizationsDelegates: [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: [Locale('en'), Locale('am'), Locale('om')],
+            home: LoginScreen(),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      // Find password field
+      final passwordField = find.byWidgetPredicate(
+        (widget) => widget is TextField && widget.obscureText == true,
+      );
+      final emailField = find.byWidgetPredicate(
+        (widget) => widget is TextField && widget.keyboardType == TextInputType.emailAddress,
+      );
+
+      // Enter initial credentials
+      await tester.enterText(emailField, 'test@example.com');
+      await tester.enterText(passwordField, 'wrongpass');
+      await tester.pump();
+
+      // Submit with wrong password
+      final signInButton = find.widgetWithText(FilledButton, 'Sign in');
+      await tester.tap(signInButton);
+      await tester.pump();
+      await tester.pumpAndSettle();
+
+      // Error should show
+      expect(find.text('Invalid email or password. Please check and try again.'), findsOneWidget);
+
+      // Now try to edit the password field - this should work
+      await tester.enterText(passwordField, 'newpassword');
+      await tester.pump();
+      
+      // Verify controller was updated
+      final passwordTextField = tester.widget<TextField>(passwordField);
+      expect(passwordTextField.controller!.text, 'newpassword');
+    });
   });
 }
 
@@ -167,6 +268,29 @@ class _FakeAuthRepository implements AuthRepository {
       await Future.delayed(const Duration(seconds: 1));
     }
     return sb.AuthResponse();
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeAuthRepositoryWithNetworkError implements AuthRepository {
+  @override
+  Future<sb.AuthResponse> signIn({required String email, required String password}) async {
+    throw sb.AuthRetryableFetchException(
+      message: 'ClientException: Failed to fetch',
+      statusCode: null,
+    );
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeAuthRepositoryWithInvalidCredentials implements AuthRepository {
+  @override
+  Future<sb.AuthResponse> signIn({required String email, required String password}) async {
+    throw sb.AuthApiException('Invalid login credentials', statusCode: '400', code: 'invalid_credentials');
   }
 
   @override

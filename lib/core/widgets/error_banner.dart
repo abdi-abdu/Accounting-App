@@ -18,7 +18,7 @@ class ErrorBanner extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: AppTokens.error.withOpacity(0.1),
+        color: AppTokens.error.withValues(alpha: 0.1),
         border: Border.all(color: AppTokens.error, width: 1),
         borderRadius: BorderRadius.circular(AppTokens.radiusInput),
       ),

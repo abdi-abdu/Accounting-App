@@ -98,11 +98,19 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       _clientValidationError = null;
     });
     try {
-      await ref.read(authRepositoryProvider).signUp(
+      final response = await ref.read(authRepositoryProvider).signUp(
             email: email,
             password: password,
           );
-      if (mounted) setState(() => _checkEmailShown = true);
+      
+      if (mounted) {
+        // Check if this is an existing user (empty identities)
+        if (isExistingUserResponse(response)) {
+          setState(() => _authFailure = AuthFailure.userAlreadyExists);
+        } else {
+          setState(() => _checkEmailShown = true);
+        }
+      }
     } catch (e) {
       if (mounted) {
         setState(() => _authFailure = mapAuthError(e));
@@ -176,6 +184,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
         child: SingleChildScrollView(
           child: ResponsiveContent(
             child: AutofillGroup(
+              onDisposeAction: AutofillContextAction.cancel,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -252,6 +261,11 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                   ],
                   if (_authFailure != null) ...[
                     ErrorBanner(message: _getErrorMessage(_authFailure!)),
+                    if (_authFailure == AuthFailure.userAlreadyExists)
+                      TextButton(
+                        onPressed: () => context.go('/login'),
+                        child: Text(l10n.alreadyHaveAccount),
+                      ),
                     const SizedBox(height: AppTokens.spacing12),
                   ],
                   SizedBox(
@@ -268,10 +282,11 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                     ),
                   ),
                   const SizedBox(height: AppTokens.spacing12),
-                  TextButton(
-                    onPressed: () => context.go('/login'),
-                    child: Text(l10n.alreadyHaveAccount),
-                  ),
+                  if (_authFailure != AuthFailure.userAlreadyExists)
+                    TextButton(
+                      onPressed: () => context.go('/login'),
+                      child: Text(l10n.alreadyHaveAccount),
+                    ),
                   const SizedBox(height: AppTokens.spacing24),
                 ],
               ),

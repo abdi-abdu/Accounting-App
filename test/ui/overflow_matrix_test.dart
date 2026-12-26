@@ -80,7 +80,7 @@ void main() {
     );
 
     final widths = [280.0, 320.0, 390.0, 1000.0]; // Extra narrow, narrow, medium, wide
-    final locales = const [Locale('en'), Locale('am'), Locale('om')];
+    const locales = [Locale('en'), Locale('am'), Locale('om')];
     const textScale = 1.3;
 
     Widget buildTestableWidget({
@@ -110,17 +110,17 @@ void main() {
         child: MediaQuery(
           data: MediaQueryData(
             size: Size(width, 800),
-            textScaler: TextScaler.linear(textScale),
+            textScaler: const TextScaler.linear(textScale),
           ),
           child: MaterialApp(
             locale: frameworkLocale,
-            localizationsDelegates: [
+            localizationsDelegates: const [
               AppLocalizations.delegate,
               GlobalMaterialLocalizations.delegate,
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
             ],
-            supportedLocales: [Locale('en'), Locale('am'), Locale('om')],
+            supportedLocales: const [Locale('en'), Locale('am'), Locale('om')],
             home: screen,
           ),
         ),
@@ -426,17 +426,17 @@ Widget _buildAuthTestableWidget({
     child: MediaQuery(
       data: MediaQueryData(
         size: Size(width, 800),
-        textScaler: TextScaler.linear(1.3),
+        textScaler: const TextScaler.linear(1.3),
       ),
       child: MaterialApp(
         locale: frameworkLocale,
-        localizationsDelegates: [
+        localizationsDelegates: const [
           AppLocalizations.delegate,
           GlobalMaterialLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        supportedLocales: [Locale('en'), Locale('am'), Locale('om')],
+        supportedLocales: const [Locale('en'), Locale('am'), Locale('om')],
         home: screen,
       ),
     ),
