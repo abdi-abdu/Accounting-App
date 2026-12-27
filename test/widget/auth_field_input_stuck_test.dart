@@ -52,10 +52,10 @@ void main() {
       // Phase 1: idle
       final emailWidget1 = tester.widget<TextField>(emailFinder);
       final passwordWidget1 = tester.widget<TextField>(passwordFinder);
-      expect(emailWidget1.enabled ?? true, true);
-      expect(emailWidget1.readOnly ?? false, false);
-      expect(passwordWidget1.enabled ?? true, true);
-      expect(passwordWidget1.readOnly ?? false, false);
+      expect(emailWidget1.enabled, isNot(false));
+      expect(emailWidget1.readOnly, false);
+      expect(passwordWidget1.enabled, isNot(false));
+      expect(passwordWidget1.readOnly, false);
       
       // Capture State identity
       final emailState1 = tester.state(emailFinder);
@@ -82,10 +82,10 @@ void main() {
       // Check fields are still enabled and not readOnly
       final emailWidget2 = tester.widget<TextField>(emailFinder);
       final passwordWidget2 = tester.widget<TextField>(passwordFinder);
-      expect(emailWidget2.enabled ?? true, true);
-      expect(emailWidget2.readOnly ?? false, false);
-      expect(passwordWidget2.enabled ?? true, true);
-      expect(passwordWidget2.readOnly ?? false, false);
+      expect(emailWidget2.enabled, isNot(false));
+      expect(emailWidget2.readOnly, false);
+      expect(passwordWidget2.enabled, isNot(false));
+      expect(passwordWidget2.readOnly, false);
 
       // Test tapping password field gives it focus
       await tester.tap(passwordFinder);
@@ -151,8 +151,8 @@ void main() {
 
       // Test password field still accepts input
       final passwordWidget = tester.widget<TextField>(passwordFinder);
-      expect(passwordWidget.enabled ?? true, true);
-      expect(passwordWidget.readOnly ?? false, false);
+      expect(passwordWidget.enabled, isNot(false));
+      expect(passwordWidget.readOnly, false);
 
       await tester.enterText(passwordFinder, 'newpassword');
       await tester.pump();
@@ -204,7 +204,7 @@ void main() {
 
       // Verify field still works
       final passwordWidget = tester.widget<TextField>(passwordFinder);
-      expect(passwordWidget.enabled ?? true, true);
+      expect(passwordWidget.enabled, isNot(false));
       await tester.enterText(passwordFinder, 'thirdattempt');
       await tester.pump();
       expect(passwordWidget.controller!.text, 'thirdattempt');
@@ -269,8 +269,8 @@ void main() {
 
       // Check field is still enabled
       final confirmPasswordWidget = tester.widget<TextField>(confirmPasswordFinder);
-      expect(confirmPasswordWidget.enabled ?? true, true);
-      expect(confirmPasswordWidget.readOnly ?? false, false);
+      expect(confirmPasswordWidget.enabled, isNot(false));
+      expect(confirmPasswordWidget.readOnly, false);
 
       // Test input still works
       await tester.enterText(confirmPasswordFinder, 'password123');
@@ -327,8 +327,8 @@ void main() {
       // Verify fields still accept input
       final passwordWidget = tester.widget<TextField>(passwordFinder);
       final confirmPasswordWidget = tester.widget<TextField>(confirmPasswordFinder);
-      expect(passwordWidget.enabled ?? true, true);
-      expect(confirmPasswordWidget.enabled ?? true, true);
+      expect(passwordWidget.enabled, isNot(false));
+      expect(confirmPasswordWidget.enabled, isNot(false));
 
       await tester.enterText(passwordFinder, 'newpass456');
       await tester.pump();
@@ -388,7 +388,7 @@ void main() {
 
       // Verify fields still work
       final confirmPasswordWidget = tester.widget<TextField>(confirmPasswordFinder);
-      expect(confirmPasswordWidget.enabled ?? true, true);
+      expect(confirmPasswordWidget.enabled, isNot(false));
       await tester.enterText(confirmPasswordFinder, 'password123');
       await tester.pump();
       expect(confirmPasswordWidget.controller!.text, 'password123');

@@ -52,7 +52,9 @@ void main() {
 
       // Password field should not be obscured
       final visiblePasswordField = find.byWidgetPredicate(
-        (widget) => widget is TextField && widget.obscureText == false,
+        (widget) => widget is TextField && 
+                    widget.obscureText == false && 
+                    widget.textInputAction == TextInputAction.done,
       );
       expect(visiblePasswordField, findsOneWidget);
     });
