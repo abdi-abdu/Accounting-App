@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/auth/auth_repository.dart';
+import '../../../../core/config/auth_autofill_config.dart';
 import '../../../../core/localization/app_l10n_provider.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/error_banner.dart';
@@ -16,7 +18,9 @@ import '../../domain/auth_failure.dart';
 /// at which point the router sends them to /business-setup automatically
 /// (see app_router.dart) since they'll have no profile row yet.
 class SignUpScreen extends ConsumerStatefulWidget {
-  const SignUpScreen({super.key});
+  const SignUpScreen({super.key, this.autofillMode});
+
+  final AuthAutofillMode? autofillMode;
 
   @override
   ConsumerState<SignUpScreen> createState() => _SignUpScreenState();
@@ -37,7 +41,18 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   bool _obscureConfirmPassword = true;
 
   @override
+  void initState() {
+    super.initState();
+    _emailFocusNode.addListener(_onEmailFocusChanged);
+    _passwordFocusNode.addListener(_onPasswordFocusChanged);
+    _confirmPasswordFocusNode.addListener(_onConfirmPasswordFocusChanged);
+  }
+
+  @override
   void dispose() {
+    _emailFocusNode.removeListener(_onEmailFocusChanged);
+    _passwordFocusNode.removeListener(_onPasswordFocusChanged);
+    _confirmPasswordFocusNode.removeListener(_onConfirmPasswordFocusChanged);
     _emailController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
@@ -46,6 +61,21 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     _confirmPasswordFocusNode.dispose();
     super.dispose();
   }
+
+  void _onEmailFocusChanged() {
+    // Focus listener kept for future debugging if needed
+  }
+
+  void _onPasswordFocusChanged() {
+    // Focus listener kept for future debugging if needed
+  }
+
+  void _onConfirmPasswordFocusChanged() {
+    // Focus listener kept for future debugging if needed
+  }
+
+  AuthAutofillMode get _effectiveAutofillMode =>
+      widget.autofillMode ?? runtimeAuthAutofillMode;
 
   String? _validateEmail(String email) {
     final l10n = ref.read(appL10nProvider);
@@ -97,6 +127,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       _authFailure = null;
       _clientValidationError = null;
     });
+    
     try {
       final response = await ref.read(authRepositoryProvider).signUp(
             email: email,
@@ -112,11 +143,16 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
         }
       }
     } catch (e) {
+      if (kDebugMode) {
+        print('[Auth Error] $e');
+      }
       if (mounted) {
         setState(() => _authFailure = mapAuthError(e));
       }
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
@@ -183,117 +219,148 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       body: SafeArea(
         child: SingleChildScrollView(
           child: ResponsiveContent(
-            child: AutofillGroup(
-              onDisposeAction: AutofillContextAction.cancel,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: AppTokens.spacing24),
-                  const LanguageSelector(showLabel: false),
-                  const SizedBox(height: AppTokens.spacing32),
-                  TextField(
-                    controller: _emailController,
-                    focusNode: _emailFocusNode,
-                    decoration: InputDecoration(labelText: l10n.emailLabel),
-                    keyboardType: TextInputType.emailAddress,
-                    textInputAction: TextInputAction.next,
-                    autocorrect: false,
-                    enableSuggestions: false,
-                    autofillHints: const [AutofillHints.email],
-                    onSubmitted: (_) => _passwordFocusNode.requestFocus(),
-                  ),
-                  const SizedBox(height: AppTokens.spacing12),
-                  TextField(
-                    controller: _passwordController,
-                    focusNode: _passwordFocusNode,
-                    decoration: InputDecoration(
-                      labelText: l10n.passwordLabel,
-                      suffixIcon: IconButton(
-                        icon: Icon(
-                          _obscurePassword
-                              ? Icons.visibility
-                              : Icons.visibility_off,
-                        ),
-                        tooltip: _obscurePassword
-                            ? l10n.passwordVisibilityShow
-                            : l10n.passwordVisibilityHide,
-                        onPressed: () {
-                          setState(() => _obscurePassword = !_obscurePassword);
-                        },
-                      ),
-                    ),
-                    obscureText: _obscurePassword,
-                    textInputAction: TextInputAction.next,
-                    autofillHints: const [AutofillHints.newPassword],
-                    onSubmitted: (_) => _confirmPasswordFocusNode.requestFocus(),
-                  ),
-                  const SizedBox(height: AppTokens.spacing12),
-                  TextField(
-                    controller: _confirmPasswordController,
-                    focusNode: _confirmPasswordFocusNode,
-                    decoration: InputDecoration(
-                      labelText: l10n.confirmPasswordLabel,
-                      suffixIcon: IconButton(
-                        icon: Icon(
-                          _obscureConfirmPassword
-                              ? Icons.visibility
-                              : Icons.visibility_off,
-                        ),
-                        tooltip: _obscureConfirmPassword
-                            ? l10n.passwordVisibilityShow
-                            : l10n.passwordVisibilityHide,
-                        onPressed: () {
-                          setState(() =>
-                              _obscureConfirmPassword = !_obscureConfirmPassword);
-                        },
-                      ),
-                    ),
-                    obscureText: _obscureConfirmPassword,
-                    textInputAction: TextInputAction.done,
-                    autofillHints: const [AutofillHints.newPassword],
-                    onSubmitted: (_) => _signUp(),
-                  ),
-                  const SizedBox(height: AppTokens.spacing20),
-                  if (_clientValidationError != null) ...[
-                    ErrorBanner(message: _clientValidationError!),
-                    const SizedBox(height: AppTokens.spacing12),
-                  ],
-                  if (_authFailure != null) ...[
-                    ErrorBanner(message: _getErrorMessage(_authFailure!)),
-                    if (_authFailure == AuthFailure.userAlreadyExists)
-                      TextButton(
-                        onPressed: () => context.go('/login'),
-                        child: Text(l10n.alreadyHaveAccount),
-                      ),
-                    const SizedBox(height: AppTokens.spacing12),
-                  ],
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: _isLoading ? null : _signUp,
-                      child: _isLoading
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : Text(l10n.signUpButton),
-                    ),
-                  ),
-                  const SizedBox(height: AppTokens.spacing12),
-                  if (_authFailure != AuthFailure.userAlreadyExists)
-                    TextButton(
-                      onPressed: () => context.go('/login'),
-                      child: Text(l10n.alreadyHaveAccount),
-                    ),
-                  const SizedBox(height: AppTokens.spacing24),
-                ],
-              ),
-            ),
+            child: _shouldWrapInAutofillGroup()
+                ? AutofillGroup(
+                    // Signals the platform to cancel autofill when the AutofillGroup
+                    // is disposed. Does NOT dispose on every setState — only when
+                    // the widget itself is removed from the tree.
+                    onDisposeAction: AutofillContextAction.cancel,
+                    child: _buildForm(l10n),
+                  )
+                : _buildForm(l10n),
           ),
         ),
       ),
+    );
+  }
+
+  bool _shouldWrapInAutofillGroup() {
+    return _effectiveAutofillMode == AuthAutofillMode.full;
+  }
+
+  List<String>? _emailHints() {
+    final mode = _effectiveAutofillMode;
+    if (mode == AuthAutofillMode.email ||
+        mode == AuthAutofillMode.hints ||
+        mode == AuthAutofillMode.full) {
+      return const [AutofillHints.email];
+    }
+    return null;
+  }
+
+  List<String>? _passwordHints() {
+    final mode = _effectiveAutofillMode;
+    if (mode == AuthAutofillMode.hints || mode == AuthAutofillMode.full) {
+      return const [AutofillHints.newPassword];
+    }
+    return null;
+  }
+
+  Widget _buildForm(dynamic l10n) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: AppTokens.spacing24),
+        const LanguageSelector(showLabel: false),
+        const SizedBox(height: AppTokens.spacing32),
+        TextField(
+          controller: _emailController,
+          focusNode: _emailFocusNode,
+          decoration: InputDecoration(labelText: l10n.emailLabel),
+          keyboardType: TextInputType.emailAddress,
+          textInputAction: TextInputAction.next,
+          autocorrect: false,
+          enableSuggestions: false,
+          autofillHints: _emailHints(),
+          onSubmitted: (_) => _passwordFocusNode.requestFocus(),
+        ),
+        const SizedBox(height: AppTokens.spacing12),
+        TextField(
+          controller: _passwordController,
+          focusNode: _passwordFocusNode,
+          decoration: InputDecoration(
+            labelText: l10n.passwordLabel,
+            suffixIcon: IconButton(
+              icon: Icon(
+                _obscurePassword
+                    ? Icons.visibility
+                    : Icons.visibility_off,
+              ),
+              tooltip: _obscurePassword
+                  ? l10n.passwordVisibilityShow
+                  : l10n.passwordVisibilityHide,
+              onPressed: () {
+                setState(() => _obscurePassword = !_obscurePassword);
+              },
+            ),
+          ),
+          obscureText: _obscurePassword,
+          textInputAction: TextInputAction.next,
+          autofillHints: _passwordHints(),
+          onSubmitted: (_) => _confirmPasswordFocusNode.requestFocus(),
+        ),
+        const SizedBox(height: AppTokens.spacing12),
+        TextField(
+          controller: _confirmPasswordController,
+          focusNode: _confirmPasswordFocusNode,
+          decoration: InputDecoration(
+            labelText: l10n.confirmPasswordLabel,
+            suffixIcon: IconButton(
+              icon: Icon(
+                _obscureConfirmPassword
+                    ? Icons.visibility
+                    : Icons.visibility_off,
+              ),
+              tooltip: _obscureConfirmPassword
+                  ? l10n.passwordVisibilityShow
+                  : l10n.passwordVisibilityHide,
+              onPressed: () {
+                setState(() =>
+                    _obscureConfirmPassword = !_obscureConfirmPassword);
+              },
+            ),
+          ),
+          obscureText: _obscureConfirmPassword,
+          textInputAction: TextInputAction.done,
+          autofillHints: _passwordHints(),
+          onSubmitted: (_) => _signUp(),
+        ),
+        const SizedBox(height: AppTokens.spacing20),
+        if (_clientValidationError != null) ...[
+          ErrorBanner(message: _clientValidationError!),
+          const SizedBox(height: AppTokens.spacing12),
+        ],
+        if (_authFailure != null) ...[
+          ErrorBanner(message: _getErrorMessage(_authFailure!)),
+          if (_authFailure == AuthFailure.userAlreadyExists)
+            TextButton(
+              onPressed: () => context.go('/login'),
+              child: Text(l10n.alreadyHaveAccount),
+            ),
+          const SizedBox(height: AppTokens.spacing12),
+        ],
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton(
+            onPressed: _isLoading ? null : _signUp,
+            child: _isLoading
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Text(l10n.signUpButton),
+          ),
+        ),
+        const SizedBox(height: AppTokens.spacing12),
+        if (_authFailure != AuthFailure.userAlreadyExists)
+          TextButton(
+            onPressed: () => context.go('/login'),
+            child: Text(l10n.alreadyHaveAccount),
+          ),
+        const SizedBox(height: AppTokens.spacing24),
+      ],
     );
   }
 }

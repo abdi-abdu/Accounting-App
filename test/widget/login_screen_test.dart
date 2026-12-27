@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import 'package:accountant_app/core/auth/auth_repository.dart';
+import 'package:accountant_app/core/config/auth_autofill_config.dart';
 import 'package:accountant_app/features/onboarding/presentation/screens/login_screen.dart';
 import 'package:accountant_app/l10n/app_localizations.dart';
 
@@ -51,7 +52,7 @@ void main() {
 
       // Password field should not be obscured
       final visiblePasswordField = find.byWidgetPredicate(
-        (widget) => widget is TextField && widget.obscureText == false && widget.autofillHints?.contains(AutofillHints.password) == true,
+        (widget) => widget is TextField && widget.obscureText == false,
       );
       expect(visiblePasswordField, findsOneWidget);
     });
@@ -252,6 +253,152 @@ void main() {
       final passwordTextField = tester.widget<TextField>(passwordField);
       expect(passwordTextField.controller!.text, 'newpassword');
     });
+
+    group('Autofill mode', () {
+      testWidgets('mode=none has no AutofillGroup and no autofillHints', (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              authRepositoryProvider.overrideWith((_) => _FakeAuthRepository()),
+            ],
+            child: const MaterialApp(
+              localizationsDelegates: [
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              supportedLocales: [Locale('en'), Locale('am'), Locale('om')],
+              home: LoginScreen(autofillMode: AuthAutofillMode.none),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // No AutofillGroup
+        expect(find.byType(AutofillGroup), findsNothing);
+
+        // No autofillHints on email
+        final emailField = tester.widget<TextField>(find.byWidgetPredicate(
+          (widget) => widget is TextField && widget.keyboardType == TextInputType.emailAddress,
+        ));
+        expect(emailField.autofillHints, isNull);
+
+        // No autofillHints on password
+        final passwordField = tester.widget<TextField>(find.byWidgetPredicate(
+          (widget) => widget is TextField && widget.obscureText == true,
+        ));
+        expect(passwordField.autofillHints, isNull);
+      });
+
+      testWidgets('mode=email has autofillHints on email only, no AutofillGroup', (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              authRepositoryProvider.overrideWith((_) => _FakeAuthRepository()),
+            ],
+            child: const MaterialApp(
+              localizationsDelegates: [
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              supportedLocales: [Locale('en'), Locale('am'), Locale('om')],
+              home: LoginScreen(autofillMode: AuthAutofillMode.email),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // No AutofillGroup
+        expect(find.byType(AutofillGroup), findsNothing);
+
+        // autofillHints on email
+        final emailField = tester.widget<TextField>(find.byWidgetPredicate(
+          (widget) => widget is TextField && widget.keyboardType == TextInputType.emailAddress,
+        ));
+        expect(emailField.autofillHints, contains(AutofillHints.email));
+
+        // No autofillHints on password
+        final passwordField = tester.widget<TextField>(find.byWidgetPredicate(
+          (widget) => widget is TextField && widget.obscureText == true,
+        ));
+        expect(passwordField.autofillHints, isNull);
+      });
+
+      testWidgets('mode=hints has autofillHints on all fields, no AutofillGroup', (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              authRepositoryProvider.overrideWith((_) => _FakeAuthRepository()),
+            ],
+            child: const MaterialApp(
+              localizationsDelegates: [
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              supportedLocales: [Locale('en'), Locale('am'), Locale('om')],
+              home: LoginScreen(autofillMode: AuthAutofillMode.hints),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // No AutofillGroup
+        expect(find.byType(AutofillGroup), findsNothing);
+
+        // autofillHints on email
+        final emailField = tester.widget<TextField>(find.byWidgetPredicate(
+          (widget) => widget is TextField && widget.keyboardType == TextInputType.emailAddress,
+        ));
+        expect(emailField.autofillHints, contains(AutofillHints.email));
+
+        // autofillHints on password
+        final passwordField = tester.widget<TextField>(find.byWidgetPredicate(
+          (widget) => widget is TextField && widget.obscureText == true,
+        ));
+        expect(passwordField.autofillHints, contains(AutofillHints.password));
+      });
+
+      testWidgets('mode=full has AutofillGroup and autofillHints', (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              authRepositoryProvider.overrideWith((_) => _FakeAuthRepository()),
+            ],
+            child: const MaterialApp(
+              localizationsDelegates: [
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              supportedLocales: [Locale('en'), Locale('am'), Locale('om')],
+              home: LoginScreen(autofillMode: AuthAutofillMode.full),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Has AutofillGroup
+        expect(find.byType(AutofillGroup), findsOneWidget);
+
+        // autofillHints on email
+        final emailField = tester.widget<TextField>(find.byWidgetPredicate(
+          (widget) => widget is TextField && widget.keyboardType == TextInputType.emailAddress,
+        ));
+        expect(emailField.autofillHints, contains(AutofillHints.email));
+
+        // autofillHints on password
+        final passwordField = tester.widget<TextField>(find.byWidgetPredicate(
+          (widget) => widget is TextField && widget.obscureText == true,
+        ));
+        expect(passwordField.autofillHints, contains(AutofillHints.password));
+      });
+    });
   });
 }
 
@@ -290,7 +437,7 @@ class _FakeAuthRepositoryWithNetworkError implements AuthRepository {
 class _FakeAuthRepositoryWithInvalidCredentials implements AuthRepository {
   @override
   Future<sb.AuthResponse> signIn({required String email, required String password}) async {
-    throw sb.AuthApiException('Invalid login credentials', statusCode: '400', code: 'invalid_credentials');
+    throw const sb.AuthApiException('Invalid login credentials', statusCode: '400', code: 'invalid_credentials');
   }
 
   @override

@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/auth/session_state.dart';
+import '../../../../core/config/auth_autofill_config.dart';
 import '../../../../core/localization/app_l10n_provider.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/error_banner.dart';
@@ -15,7 +17,9 @@ import '../../domain/auth_failure.dart';
 /// On success, invalidates currentProfileProvider so the router's redirect
 /// logic re-evaluates and sends them to /home on its own.
 class BusinessSetupScreen extends ConsumerStatefulWidget {
-  const BusinessSetupScreen({super.key});
+  const BusinessSetupScreen({super.key, this.autofillMode});
+
+  final AuthAutofillMode? autofillMode;
 
   @override
   ConsumerState<BusinessSetupScreen> createState() =>
@@ -32,13 +36,33 @@ class _BusinessSetupScreenState extends ConsumerState<BusinessSetupScreen> {
   String? _clientValidationError;
 
   @override
+  void initState() {
+    super.initState();
+    _businessNameFocusNode.addListener(_onBusinessNameFocusChanged);
+    _fullNameFocusNode.addListener(_onFullNameFocusChanged);
+  }
+
+  @override
   void dispose() {
+    _businessNameFocusNode.removeListener(_onBusinessNameFocusChanged);
+    _fullNameFocusNode.removeListener(_onFullNameFocusChanged);
     _businessNameController.dispose();
     _fullNameController.dispose();
     _businessNameFocusNode.dispose();
     _fullNameFocusNode.dispose();
     super.dispose();
   }
+
+  void _onBusinessNameFocusChanged() {
+    // Focus listener kept for future debugging if needed
+  }
+
+  void _onFullNameFocusChanged() {
+    // Focus listener kept for future debugging if needed
+  }
+
+  AuthAutofillMode get _effectiveAutofillMode =>
+      widget.autofillMode ?? runtimeAuthAutofillMode;
 
   Future<void> _submit() async {
     final l10n = ref.read(appL10nProvider);
@@ -60,6 +84,7 @@ class _BusinessSetupScreenState extends ConsumerState<BusinessSetupScreen> {
       _authFailure = null;
       _clientValidationError = null;
     });
+    
     try {
       await ref.read(businessSetupRepositoryProvider).completeSetup(
             businessName: businessName,
@@ -70,11 +95,16 @@ class _BusinessSetupScreenState extends ConsumerState<BusinessSetupScreen> {
       // watches currentProfileProvider and will send them to /home once
       // this resolves to a non-null profile.
     } catch (e) {
+      if (kDebugMode) {
+        print('[Auth Error] $e');
+      }
       if (mounted) {
         setState(() => _authFailure = mapAuthError(e));
       }
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
@@ -110,63 +140,79 @@ class _BusinessSetupScreenState extends ConsumerState<BusinessSetupScreen> {
       body: SafeArea(
         child: SingleChildScrollView(
           child: ResponsiveContent(
-            child: AutofillGroup(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: AppTokens.spacing32),
-                  TextField(
-                    controller: _businessNameController,
-                    focusNode: _businessNameFocusNode,
-                    decoration: InputDecoration(
-                      labelText: l10n.businessNameLabel,
-                    ),
-                    textInputAction: TextInputAction.next,
-                    textCapitalization: TextCapitalization.words,
-                    onSubmitted: (_) => _fullNameFocusNode.requestFocus(),
-                  ),
-                  const SizedBox(height: AppTokens.spacing12),
-                  TextField(
-                    controller: _fullNameController,
-                    focusNode: _fullNameFocusNode,
-                    decoration: InputDecoration(
-                      labelText: l10n.fullNameLabel,
-                    ),
-                    textInputAction: TextInputAction.done,
-                    textCapitalization: TextCapitalization.words,
-                    autofillHints: const [AutofillHints.name],
-                    onSubmitted: (_) => _submit(),
-                  ),
-                  const SizedBox(height: AppTokens.spacing20),
-                  if (_clientValidationError != null) ...[
-                    ErrorBanner(message: _clientValidationError!),
-                    const SizedBox(height: AppTokens.spacing12),
-                  ],
-                  if (_authFailure != null) ...[
-                    ErrorBanner(message: _getErrorMessage(_authFailure!)),
-                    const SizedBox(height: AppTokens.spacing12),
-                  ],
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: _isLoading ? null : _submit,
-                      child: _isLoading
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : Text(l10n.completeSetupButton),
-                    ),
-                  ),
-                  const SizedBox(height: AppTokens.spacing24),
-                ],
-              ),
-            ),
+            child: _shouldWrapInAutofillGroup()
+                ? AutofillGroup(child: _buildForm(l10n))
+                : _buildForm(l10n),
           ),
         ),
       ),
+    );
+  }
+
+  bool _shouldWrapInAutofillGroup() {
+    return _effectiveAutofillMode == AuthAutofillMode.full;
+  }
+
+  List<String>? _nameHints() {
+    final mode = _effectiveAutofillMode;
+    if (mode == AuthAutofillMode.hints || mode == AuthAutofillMode.full) {
+      return const [AutofillHints.name];
+    }
+    return null;
+  }
+
+  Widget _buildForm(dynamic l10n) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: AppTokens.spacing32),
+        TextField(
+          controller: _businessNameController,
+          focusNode: _businessNameFocusNode,
+          decoration: InputDecoration(
+            labelText: l10n.businessNameLabel,
+          ),
+          textInputAction: TextInputAction.next,
+          textCapitalization: TextCapitalization.words,
+          onSubmitted: (_) => _fullNameFocusNode.requestFocus(),
+        ),
+        const SizedBox(height: AppTokens.spacing12),
+        TextField(
+          controller: _fullNameController,
+          focusNode: _fullNameFocusNode,
+          decoration: InputDecoration(
+            labelText: l10n.fullNameLabel,
+          ),
+          textInputAction: TextInputAction.done,
+          textCapitalization: TextCapitalization.words,
+          autofillHints: _nameHints(),
+          onSubmitted: (_) => _submit(),
+        ),
+        const SizedBox(height: AppTokens.spacing20),
+        if (_clientValidationError != null) ...[
+          ErrorBanner(message: _clientValidationError!),
+          const SizedBox(height: AppTokens.spacing12),
+        ],
+        if (_authFailure != null) ...[
+          ErrorBanner(message: _getErrorMessage(_authFailure!)),
+          const SizedBox(height: AppTokens.spacing12),
+        ],
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton(
+            onPressed: _isLoading ? null : _submit,
+            child: _isLoading
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Text(l10n.completeSetupButton),
+          ),
+        ),
+        const SizedBox(height: AppTokens.spacing24),
+      ],
     );
   }
 }

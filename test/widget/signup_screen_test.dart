@@ -309,15 +309,15 @@ void main() {
           overrides: [
             authRepositoryProvider.overrideWith((_) => fakeRepo),
           ],
-          child: MaterialApp(
-            localizationsDelegates: const [
+          child: const MaterialApp(
+            localizationsDelegates: [
               AppLocalizations.delegate,
               GlobalMaterialLocalizations.delegate,
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
             ],
-            supportedLocales: const [Locale('en'), Locale('am'), Locale('om')],
-            home: const SignUpScreen(),
+            supportedLocales: [Locale('en'), Locale('am'), Locale('om')],
+            home: SignUpScreen(),
           ),
         ),
       );
@@ -351,15 +351,15 @@ void main() {
           overrides: [
             authRepositoryProvider.overrideWith((_) => _FakeAuthRepository()),
           ],
-          child: MaterialApp(
-            localizationsDelegates: const [
+          child: const MaterialApp(
+            localizationsDelegates: [
               AppLocalizations.delegate,
               GlobalMaterialLocalizations.delegate,
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
             ],
-            supportedLocales: const [Locale('en'), Locale('am'), Locale('om')],
-            home: const SignUpScreen(),
+            supportedLocales: [Locale('en'), Locale('am'), Locale('om')],
+            home: SignUpScreen(),
           ),
         ),
       );
@@ -453,7 +453,7 @@ class _FakeAuthRepositoryWithNetworkError implements AuthRepository {
 class _FakeAuthRepositoryWithExistingUser implements AuthRepository {
   @override
   Future<sb.AuthResponse> signUp({required String email, required String password}) async {
-    final user = sb.User(
+    const user = sb.User(
       id: '123',
       appMetadata: {},
       userMetadata: {},
@@ -471,7 +471,7 @@ class _FakeAuthRepositoryWithExistingUser implements AuthRepository {
 class _FakeAuthRepositoryWithNewUser implements AuthRepository {
   @override
   Future<sb.AuthResponse> signUp({required String email, required String password}) async {
-    final user = sb.User(
+    const user = sb.User(
       id: '123',
       appMetadata: {},
       userMetadata: {},

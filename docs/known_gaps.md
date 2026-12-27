@@ -28,3 +28,19 @@ Updated 2026-12-18. Each item: what it is, why it is accepted, when to revisit.
   when touched next.
 - **ListRowCard.subtitle is typed `dynamic`** (String or Widget). Replace with a
   proper type in the 2d cleanup.
+
+## Added 2026-12-27
+- **Auth password field freeze (mitigated).** Password and confirm-password
+  fields sometimes stopped accepting input after a failed submit (mismatch or
+  wrong password) on Flutter web (Chrome normal and incognito). Not caused by
+  disabled/readOnly state (all fields remain enabled), not caused by password
+  manager (reproduces in Incognito), no console errors. Navigating login <->
+  sign-up fixed it temporarily. Root cause: AutofillGroup + autofillHints
+  interaction breaks Flutter web's text input connection after a widget tree
+  rebuild during error display. **Mitigation:** default is now
+  `AUTH_AUTOFILL_MODE=none` (no AutofillGroup, no autofillHints). Effect:
+  browsers will not offer to fill or save passwords on auth screens. Alternative
+  modes for testing: `--dart-define=AUTH_AUTOFILL_MODE=email` (hints on email
+  only), `hints` (hints on all fields, no group), `full` (group + hints, old
+  default). Revisit with a newer Flutter stable release to test if the freeze
+  is fixed upstream.
