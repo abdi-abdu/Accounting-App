@@ -441,6 +441,71 @@ class AppLocalizationsOm extends AppLocalizations {
   String get itemsNoInactiveNote => 'Meeshaalee hin socho\'ine hin jiran';
 
   @override
+  String get itemPhotoSectionTitle => 'Suuraa';
+
+  @override
+  String get itemPhotoAddButton => 'Suuraa dabali';
+
+  @override
+  String get itemPhotoSourceCamera => 'Suuraa fuudhi';
+
+  @override
+  String get itemPhotoSourceGallery => 'Kuusaa irraa filadhu';
+
+  @override
+  String get itemPhotoChangeButton => 'Suuraa jijjiiri';
+
+  @override
+  String get itemPhotoRemoveButton => 'Haqii';
+
+  @override
+  String get itemPhotoRemoveConfirmTitle => 'Suuraa haqii';
+
+  @override
+  String get itemPhotoRemoveConfirm =>
+      'Suuraa kana haquuf barbaaddaa? Gocha kun deebi\'ee hin danda\'amu.';
+
+  @override
+  String get itemPhotoPlaceholder => 'Suuraa hin jiru';
+
+  @override
+  String get itemPhotoProcessing => 'Suuraa qopheessaa jira...';
+
+  @override
+  String get itemPhotoUploading => 'Suuraan ergamaa jira...';
+
+  @override
+  String get itemPhotoSuccess => 'Suuraan milkaa\'inaan haaromfameera';
+
+  @override
+  String get itemPhotoError => 'Hojiin suuraa hin milkoofne';
+
+  @override
+  String get itemPhotoUploadButton => 'Ergi';
+
+  @override
+  String get itemPhotoCancelButton => 'Dhiisi';
+
+  @override
+  String get itemPhotoErrorProcessing =>
+      'Suuraa qopheessuu hin danda\'amu. Maaloo suuraa biraa yaali.';
+
+  @override
+  String get itemPhotoUploadError =>
+      'Suuraa erguu hin milkoofne. Maaloo walitti qunnamtii kee mirkaneessiitii ammas yaali.';
+
+  @override
+  String get itemPhotoSizeWarning => 'Suuraan guddaan gara 512px jijjirama.';
+
+  @override
+  String get itemPhotoIneligibleDirty =>
+      'Suuraa haaromsuun hin danda\'amu: meeshaan jijjiirama eegaa jira. Maaloo walsimsiinsi akka xumuramuu eegi.';
+
+  @override
+  String get itemPhotoIneligibleMissing =>
+      'Suuraa haaromsuun hin danda\'amu: meeshaan hin argamne. Maaloo haaromsii ammas yaali.';
+
+  @override
   String get stockTitle => 'Kuusaa';
 
   @override

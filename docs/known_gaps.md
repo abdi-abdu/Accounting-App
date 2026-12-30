@@ -57,3 +57,10 @@ Updated 2026-12-18. Each item: what it is, why it is accepted, when to revisit.
   but needs three manually provisioned test accounts (Owner A, Owner B, Staff A)
   with `.env.test` credentials. See `supabase/tests/README.md` for setup. This
   is safer than automated account creation with elevated privileges.
+- **Item photo deletion triggers redundant signed-URL request.** Photo deletion
+  succeeds and the UI updates correctly, but a stale signed-URL request for the
+  deleted image still occurs immediately after removal, returning HTTP 400 /
+  Object not found. This does not prevent photo removal, corrupt data, or affect
+  the main workflow — it is a cosmetic network-log issue only. Accepted
+  temporarily; defer further investigation until a future photo-display or
+  performance improvement pass.

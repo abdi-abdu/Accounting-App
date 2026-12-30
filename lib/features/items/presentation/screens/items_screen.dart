@@ -312,6 +312,7 @@ class _ItemsList extends ConsumerWidget {
     return ListRowCard(
       leading: ItemAvatar(
         name: item.name,
+        imagePath: item.imagePath,
         muted: !item.isActive,
       ),
       title: item.name,

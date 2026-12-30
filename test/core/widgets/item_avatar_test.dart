@@ -1,6 +1,7 @@
 import 'package:accountant_app/core/widgets/item_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 void main() {
   group('ItemAvatar', () {
@@ -60,17 +61,20 @@ void main() {
     testWidgets('imageUrl parameter exists for future use', (tester) async {
       // Verify the parameter exists (reserved for future photo feature)
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
-            body: ItemAvatar(
-              name: 'Test',
-              imageUrl: 'https://example.com/photo.jpg',
+        ProviderScope(
+          child: const MaterialApp(
+            home: Scaffold(
+              body: ItemAvatar(
+                name: 'Test',
+                imagePath: 'business-id/item-id/photo.jpg',
+              ),
             ),
           ),
         ),
       );
 
-      // For now, still shows letter avatar
+      // For now, shows loading then letter avatar on error/no signed URL
+      await tester.pumpAndSettle();
       expect(find.text('T'), findsOneWidget);
     });
 

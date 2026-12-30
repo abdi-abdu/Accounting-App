@@ -874,6 +874,126 @@ abstract class AppLocalizations {
   /// **'No inactive items'**
   String get itemsNoInactiveNote;
 
+  /// No description provided for @itemPhotoSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get itemPhotoSectionTitle;
+
+  /// No description provided for @itemPhotoAddButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get itemPhotoAddButton;
+
+  /// No description provided for @itemPhotoSourceCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get itemPhotoSourceCamera;
+
+  /// No description provided for @itemPhotoSourceGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get itemPhotoSourceGallery;
+
+  /// No description provided for @itemPhotoChangeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get itemPhotoChangeButton;
+
+  /// No description provided for @itemPhotoRemoveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get itemPhotoRemoveButton;
+
+  /// No description provided for @itemPhotoRemoveConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get itemPhotoRemoveConfirmTitle;
+
+  /// No description provided for @itemPhotoRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to remove this photo? This action cannot be undone.'**
+  String get itemPhotoRemoveConfirm;
+
+  /// No description provided for @itemPhotoPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'No photo'**
+  String get itemPhotoPlaceholder;
+
+  /// No description provided for @itemPhotoProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing image...'**
+  String get itemPhotoProcessing;
+
+  /// No description provided for @itemPhotoUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading photo...'**
+  String get itemPhotoUploading;
+
+  /// No description provided for @itemPhotoSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo updated successfully'**
+  String get itemPhotoSuccess;
+
+  /// No description provided for @itemPhotoError.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo operation failed'**
+  String get itemPhotoError;
+
+  /// No description provided for @itemPhotoUploadButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get itemPhotoUploadButton;
+
+  /// No description provided for @itemPhotoCancelButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get itemPhotoCancelButton;
+
+  /// No description provided for @itemPhotoErrorProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not process image. Please try a different photo.'**
+  String get itemPhotoErrorProcessing;
+
+  /// No description provided for @itemPhotoUploadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo upload failed. Please check your connection and try again.'**
+  String get itemPhotoUploadError;
+
+  /// No description provided for @itemPhotoSizeWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Large images will be resized to 512px.'**
+  String get itemPhotoSizeWarning;
+
+  /// No description provided for @itemPhotoIneligibleDirty.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot update photo: item has pending changes. Please wait for synchronization to complete.'**
+  String get itemPhotoIneligibleDirty;
+
+  /// No description provided for @itemPhotoIneligibleMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot update photo: item not found. Please refresh and try again.'**
+  String get itemPhotoIneligibleMissing;
+
   /// No description provided for @stockTitle.
   ///
   /// In en, this message translates to:

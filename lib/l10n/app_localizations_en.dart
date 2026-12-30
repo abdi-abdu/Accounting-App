@@ -438,6 +438,71 @@ class AppLocalizationsEn extends AppLocalizations {
   String get itemsNoInactiveNote => 'No inactive items';
 
   @override
+  String get itemPhotoSectionTitle => 'Photo';
+
+  @override
+  String get itemPhotoAddButton => 'Add photo';
+
+  @override
+  String get itemPhotoSourceCamera => 'Take photo';
+
+  @override
+  String get itemPhotoSourceGallery => 'Choose from gallery';
+
+  @override
+  String get itemPhotoChangeButton => 'Change photo';
+
+  @override
+  String get itemPhotoRemoveButton => 'Remove';
+
+  @override
+  String get itemPhotoRemoveConfirmTitle => 'Remove photo';
+
+  @override
+  String get itemPhotoRemoveConfirm =>
+      'Are you sure you want to remove this photo? This action cannot be undone.';
+
+  @override
+  String get itemPhotoPlaceholder => 'No photo';
+
+  @override
+  String get itemPhotoProcessing => 'Processing image...';
+
+  @override
+  String get itemPhotoUploading => 'Uploading photo...';
+
+  @override
+  String get itemPhotoSuccess => 'Photo updated successfully';
+
+  @override
+  String get itemPhotoError => 'Photo operation failed';
+
+  @override
+  String get itemPhotoUploadButton => 'Upload';
+
+  @override
+  String get itemPhotoCancelButton => 'Cancel';
+
+  @override
+  String get itemPhotoErrorProcessing =>
+      'Could not process image. Please try a different photo.';
+
+  @override
+  String get itemPhotoUploadError =>
+      'Photo upload failed. Please check your connection and try again.';
+
+  @override
+  String get itemPhotoSizeWarning => 'Large images will be resized to 512px.';
+
+  @override
+  String get itemPhotoIneligibleDirty =>
+      'Cannot update photo: item has pending changes. Please wait for synchronization to complete.';
+
+  @override
+  String get itemPhotoIneligibleMissing =>
+      'Cannot update photo: item not found. Please refresh and try again.';
+
+  @override
   String get stockTitle => 'Stock';
 
   @override

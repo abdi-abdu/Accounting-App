@@ -434,6 +434,70 @@ class AppLocalizationsAm extends AppLocalizations {
   String get itemsNoInactiveNote => 'የተቦዘኑ እቃዎች የሉም';
 
   @override
+  String get itemPhotoSectionTitle => 'ፎቶ';
+
+  @override
+  String get itemPhotoAddButton => 'ፎቶ ያክሉ';
+
+  @override
+  String get itemPhotoSourceCamera => 'ፎቶ ያንሱ';
+
+  @override
+  String get itemPhotoSourceGallery => 'ከማጠራቀሚያ ይምረጡ';
+
+  @override
+  String get itemPhotoChangeButton => 'ፎቶ ይቀይሩ';
+
+  @override
+  String get itemPhotoRemoveButton => 'ያስወግዱ';
+
+  @override
+  String get itemPhotoRemoveConfirmTitle => 'ፎቶ ያስወግዱ';
+
+  @override
+  String get itemPhotoRemoveConfirm =>
+      'ይህን ፎቶ ማስወገድ ፈልገዋል? ይህ ተግባር መልሰው ማምጣት አይቻልም።';
+
+  @override
+  String get itemPhotoPlaceholder => 'ፎቶ የለም';
+
+  @override
+  String get itemPhotoProcessing => 'ምስል በማቀናበር ላይ...';
+
+  @override
+  String get itemPhotoUploading => 'ፎቶ እየተላከ ነው...';
+
+  @override
+  String get itemPhotoSuccess => 'ፎቶ በተሳካ ሁኔታ ተዘምኗል';
+
+  @override
+  String get itemPhotoError => 'የፎቶ ስራ አልተሳካም';
+
+  @override
+  String get itemPhotoUploadButton => 'ስቀል';
+
+  @override
+  String get itemPhotoCancelButton => 'ሰርዝ';
+
+  @override
+  String get itemPhotoErrorProcessing => 'ምስሉን ማቀናበር አልተቻለም። እባክዎ ሌላ ፎቶ ይሞክሩ።';
+
+  @override
+  String get itemPhotoUploadError =>
+      'ፎቶ መላክ አልተሳካም። እባክዎ ግንኙነትዎን ያረጋግጡና እንደገና ይሞክሩ።';
+
+  @override
+  String get itemPhotoSizeWarning => 'ትልልቅ ምስሎች ወደ 512px ይለወጣሉ።';
+
+  @override
+  String get itemPhotoIneligibleDirty =>
+      'ፎቶ ማዘመን አይቻልም፤ እቃው ለውጦች እየተጠባበቀ ነው። እባክዎ ማመሳሰል እስኪጠናቀቅ ይጠብቁ።';
+
+  @override
+  String get itemPhotoIneligibleMissing =>
+      'ፎቶ ማዘመን አይቻልም፤ እቃው አልተገኘም። እባክዎ አድስ ያድርጉና እንደገና ይሞክሩ።';
+
+  @override
   String get stockTitle => 'ክምችት';
 
   @override
