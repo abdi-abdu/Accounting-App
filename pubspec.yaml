@@ -49,13 +49,21 @@ dependencies:
   # IDs for local-first record creation
   uuid: ^4.4.0
 
+  # Image selection and processing for item photos
+  image_picker: ^1.1.2
+  image: ^4.3.0
+
   cupertino_icons: ^1.0.8
 
   http: any
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
+
+  # Pure Dart Supabase client for standalone test harness (non-Flutter environment)
+  supabase: ^2.16.1
 
   # Code generation (Drift tables, Riverpod providers) — run via build_runner
   build_runner: ^2.4.11

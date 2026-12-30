@@ -44,3 +44,16 @@ Updated 2026-12-18. Each item: what it is, why it is accepted, when to revisit.
   only), `hints` (hints on all fields, no group), `full` (group + hints, old
   default). Revisit with a newer Flutter stable release to test if the freeze
   is fixed upstream.
+
+## Added 2026-12-28
+- **Auth autofill stays OFF** (AUTH_AUTOFILL_MODE=none). The frozen-password-field
+  bug also reproduced in a release build with full autofill, so it is not a
+  debug-only effect. Revisit only when upgrading Flutter.
+
+## Added 2026-12-29
+- **Item images Storage API test requires manual test account setup.** The
+  integration test at `supabase/tests/item_images_storage_api_test.dart`
+  verifies RLS policies and bucket restrictions through real Storage API calls,
+  but needs three manually provisioned test accounts (Owner A, Owner B, Staff A)
+  with `.env.test` credentials. See `supabase/tests/README.md` for setup. This
+  is safer than automated account creation with elevated privileges.

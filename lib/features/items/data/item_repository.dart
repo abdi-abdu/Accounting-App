@@ -20,15 +20,18 @@ class ItemRepository {
     required AppDatabase db,
     required SupabaseClient supabase,
     List<Map<String, dynamic>> Function(String businessId)? fetchFn,
+    Future<void> Function(String id, String businessId, Map<String, dynamic> data)? updateImagePathFn,
   })  : _db = db,
         _supabase = supabase,
         _uuid = const Uuid(),
-        _fetchFn = fetchFn;
+        _fetchFn = fetchFn,
+        _updateImagePathFn = updateImagePathFn;
 
   final AppDatabase _db;
   final SupabaseClient _supabase;
   final Uuid _uuid;
   final List<Map<String, dynamic>> Function(String businessId)? _fetchFn;
+  final Future<void> Function(String id, String businessId, Map<String, dynamic> data)? _updateImagePathFn;
 
   static const _tableName = 'items';
 
@@ -119,6 +122,7 @@ class ItemRepository {
       reorderThreshold: reorderThreshold,
       barcode: null,
       imageUrl: null,
+      imagePath: null,
       isActive: true,
     );
   }
@@ -204,6 +208,324 @@ class ItemRepository {
 
     _pushToSupabase(id, businessId);
     return const ItemNameValid();
+  }
+
+  /// Update the image_path for an item after a photo upload.
+  /// Called by the photo upload flow after successful Storage upload.
+  /// Uses fire-and-forget sync. For confirmed updates, use setItemPhotoWithConfirmation().
+  Future<void> updateImagePath({
+    required String id,
+    required String businessId,
+    required String? imagePath,
+  }) async {
+    await (_db.update(_db.itemRows)
+          ..where((tbl) =>
+              tbl.id.equals(id) & tbl.businessId.equals(businessId)))
+        .write(ItemRowsCompanion(
+      imagePath: Value(imagePath),
+      synced: const Value(false), // Mark dirty after photo change.
+    ));
+
+    _pushToSupabase(id, businessId);
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // PHOTO COORDINATION (Phase 2)
+  // ─────────────────────────────────────────────────────────────────────────
+
+  /// Check if an item is eligible for photo operations.
+  /// Returns null if eligible, or an error message if not.
+  ///
+  /// Eligibility requirements:
+  /// - Item exists
+  /// - Item has no pending changes (synced=true)
+  Future<String?> checkItemPhotoEligibility({
+    required String id,
+    required String businessId,
+  }) async {
+    final row = await (_db.select(_db.itemRows)
+          ..where((tbl) =>
+              tbl.id.equals(id) & tbl.businessId.equals(businessId)))
+        .getSingleOrNull();
+
+    if (row == null) {
+      return 'Item not found';
+    }
+
+    if (!row.synced) {
+      return 'Item has pending changes. Please wait for synchronization to complete.';
+    }
+
+    return null; // Eligible
+  }
+
+  /// Set item photo with confirmed Supabase database update.
+  /// Returns the previous photo path if one exists (for cleanup).
+  /// Throws on database update failure or if item has pending changes.
+  Future<String?> setItemPhotoWithConfirmation({
+    required String id,
+    required String businessId,
+    required String newPhotoPath,
+  }) async {
+    if (kDebugMode) {
+      debugPrint('[items] setItemPhoto: $id → $newPhotoPath');
+    }
+
+    // Read current item state and verify it's synced
+    final row = await (_db.select(_db.itemRows)
+          ..where((tbl) =>
+              tbl.id.equals(id) & tbl.businessId.equals(businessId)))
+        .getSingleOrNull();
+
+    if (row == null) {
+      throw Exception('Item not found: $id');
+    }
+
+    // CORRECTION 1: Reject operation if item has pending changes
+    if (!row.synced) {
+      throw Exception(
+        'Cannot update photo: item has pending changes. '
+        'Please wait for synchronization to complete.',
+      );
+    }
+
+    // Capture snapshot of all synchronized fields for atomic verification
+    final snapshot = _ItemSnapshot(
+      categoryId: row.categoryId,
+      name: row.name,
+      unitOfMeasure: row.unitOfMeasure,
+      sellingPriceSantim: row.sellingPriceSantim,
+      reorderThresholdMilli: row.reorderThresholdMilli,
+      isActive: row.isActive,
+      imagePath: row.imagePath,
+    );
+
+    final previousPhotoPath = row.imagePath;
+
+    // Update local database
+    await (_db.update(_db.itemRows)
+          ..where((tbl) =>
+              tbl.id.equals(id) & tbl.businessId.equals(businessId)))
+        .write(ItemRowsCompanion(
+      imagePath: Value(newPhotoPath),
+      synced: const Value(false),
+    ));
+
+    // Confirm remote update (synchronous, not fire-and-forget)
+    try {
+      if (_updateImagePathFn != null) {
+        await _updateImagePathFn(id, businessId, {'image_path': newPhotoPath});
+      } else {
+        await _supabase.from(_tableName).update({
+          'image_path': newPhotoPath,
+        }).eq('id', id).eq('business_id', businessId);
+      }
+
+      // CORRECTION 2: Atomic conditional sync verification
+      // Mark synced=true only if all synchronized fields match the snapshot
+      final updatedCount = await (_db.update(_db.itemRows)
+            ..where((tbl) =>
+                tbl.id.equals(id) &
+                tbl.businessId.equals(businessId) &
+                tbl.categoryId.equals(snapshot.categoryId) &
+                tbl.name.equals(snapshot.name) &
+                tbl.unitOfMeasure.equals(snapshot.unitOfMeasure) &
+                tbl.sellingPriceSantim.equals(snapshot.sellingPriceSantim) &
+                tbl.reorderThresholdMilli.equals(snapshot.reorderThresholdMilli) &
+                tbl.isActive.equals(snapshot.isActive) &
+                tbl.imagePath.equals(newPhotoPath))) // Verify our write succeeded
+          .write(const ItemRowsCompanion(synced: Value(true)));
+
+      if (kDebugMode) {
+        if (updatedCount > 0) {
+          debugPrint('[items] setItemPhoto confirmed and synced: $id');
+        } else {
+          debugPrint('[items] setItemPhoto confirmed but row changed (left dirty): $id');
+        }
+      }
+
+      return previousPhotoPath;
+    } on PostgrestException catch (e) {
+      if (kDebugMode) {
+        debugPrint('[items] setItemPhoto PostgrestException: ${e.message}');
+      }
+      // CORRECTION: Safe restoration — only restore if complete snapshot still matches
+      // This prevents marking unrelated concurrent edits as synchronized
+      await (_db.update(_db.itemRows)
+            ..where((tbl) =>
+                tbl.id.equals(id) &
+                tbl.businessId.equals(businessId) &
+                tbl.categoryId.equals(snapshot.categoryId) &
+                tbl.name.equals(snapshot.name) &
+                tbl.unitOfMeasure.equals(snapshot.unitOfMeasure) &
+                tbl.sellingPriceSantim.equals(snapshot.sellingPriceSantim) &
+                tbl.reorderThresholdMilli.equals(snapshot.reorderThresholdMilli) &
+                tbl.isActive.equals(snapshot.isActive) &
+                tbl.imagePath.equals(newPhotoPath))) // Only if our write is current
+          .write(ItemRowsCompanion(
+        imagePath: Value(previousPhotoPath),
+        synced: Value(snapshot.wasInitiallySynced),
+      ));
+      throw Exception('Database update failed: ${e.message}');
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('[items] setItemPhoto error: ${e.runtimeType} $e');
+      }
+      // CORRECTION: Safe restoration — only restore if complete snapshot still matches
+      await (_db.update(_db.itemRows)
+            ..where((tbl) =>
+                tbl.id.equals(id) &
+                tbl.businessId.equals(businessId) &
+                tbl.categoryId.equals(snapshot.categoryId) &
+                tbl.name.equals(snapshot.name) &
+                tbl.unitOfMeasure.equals(snapshot.unitOfMeasure) &
+                tbl.sellingPriceSantim.equals(snapshot.sellingPriceSantim) &
+                tbl.reorderThresholdMilli.equals(snapshot.reorderThresholdMilli) &
+                tbl.isActive.equals(snapshot.isActive) &
+                tbl.imagePath.equals(newPhotoPath)))
+          .write(ItemRowsCompanion(
+        imagePath: Value(previousPhotoPath),
+        synced: Value(snapshot.wasInitiallySynced),
+      ));
+      throw Exception('Database update failed: $e');
+    }
+  }
+
+  /// Remove item photo with confirmed Supabase database update.
+  /// Returns the previous photo path if one exists (for cleanup).
+  /// Throws on database update failure or if item has pending changes.
+  Future<String?> removeItemPhotoWithConfirmation({
+    required String id,
+    required String businessId,
+  }) async {
+    if (kDebugMode) {
+      debugPrint('[items] removeItemPhoto: $id');
+    }
+
+    // Read current item state and verify it's synced
+    final row = await (_db.select(_db.itemRows)
+          ..where((tbl) =>
+              tbl.id.equals(id) & tbl.businessId.equals(businessId)))
+        .getSingleOrNull();
+
+    if (row == null) {
+      throw Exception('Item not found: $id');
+    }
+
+    // CORRECTION 1: Reject operation if item has pending changes
+    if (!row.synced) {
+      throw Exception(
+        'Cannot remove photo: item has pending changes. '
+        'Please wait for synchronization to complete.',
+      );
+    }
+
+    final previousPhotoPath = row.imagePath;
+
+    if (previousPhotoPath == null) {
+      if (kDebugMode) {
+        debugPrint('[items] removeItemPhoto: no photo to remove');
+      }
+      return null; // Nothing to remove
+    }
+
+    // Capture snapshot of all synchronized fields for atomic verification
+    final snapshot = _ItemSnapshot(
+      categoryId: row.categoryId,
+      name: row.name,
+      unitOfMeasure: row.unitOfMeasure,
+      sellingPriceSantim: row.sellingPriceSantim,
+      reorderThresholdMilli: row.reorderThresholdMilli,
+      isActive: row.isActive,
+      imagePath: row.imagePath,
+    );
+
+    // Update local database
+    await (_db.update(_db.itemRows)
+          ..where((tbl) =>
+              tbl.id.equals(id) & tbl.businessId.equals(businessId)))
+        .write(const ItemRowsCompanion(
+      imagePath: Value(null),
+      synced: Value(false),
+    ));
+
+    // Confirm remote update (synchronous, not fire-and-forget)
+    try {
+      if (_updateImagePathFn != null) {
+        await _updateImagePathFn(id, businessId, {'image_path': null});
+      } else {
+        await _supabase.from(_tableName).update({
+          'image_path': null,
+        }).eq('id', id).eq('business_id', businessId);
+      }
+
+      // CORRECTION 2: Atomic conditional sync verification
+      // Mark synced=true only if all synchronized fields match the snapshot
+      final updatedCount = await (_db.update(_db.itemRows)
+            ..where((tbl) =>
+                tbl.id.equals(id) &
+                tbl.businessId.equals(businessId) &
+                tbl.categoryId.equals(snapshot.categoryId) &
+                tbl.name.equals(snapshot.name) &
+                tbl.unitOfMeasure.equals(snapshot.unitOfMeasure) &
+                tbl.sellingPriceSantim.equals(snapshot.sellingPriceSantim) &
+                tbl.reorderThresholdMilli.equals(snapshot.reorderThresholdMilli) &
+                tbl.isActive.equals(snapshot.isActive) &
+                tbl.imagePath.equalsNullable(null))) // Verify our write succeeded
+          .write(const ItemRowsCompanion(synced: Value(true)));
+
+      if (kDebugMode) {
+        if (updatedCount > 0) {
+          debugPrint('[items] removeItemPhoto confirmed and synced: $id');
+        } else {
+          debugPrint('[items] removeItemPhoto confirmed but row changed (left dirty): $id');
+        }
+      }
+
+      return previousPhotoPath;
+    } on PostgrestException catch (e) {
+      if (kDebugMode) {
+        debugPrint('[items] removeItemPhoto PostgrestException: ${e.message}');
+      }
+      // CORRECTION: Safe restoration — only restore if complete snapshot still matches
+      await (_db.update(_db.itemRows)
+            ..where((tbl) =>
+                tbl.id.equals(id) &
+                tbl.businessId.equals(businessId) &
+                tbl.categoryId.equals(snapshot.categoryId) &
+                tbl.name.equals(snapshot.name) &
+                tbl.unitOfMeasure.equals(snapshot.unitOfMeasure) &
+                tbl.sellingPriceSantim.equals(snapshot.sellingPriceSantim) &
+                tbl.reorderThresholdMilli.equals(snapshot.reorderThresholdMilli) &
+                tbl.isActive.equals(snapshot.isActive) &
+                tbl.imagePath.equalsNullable(null))) // Only if our write is current
+          .write(ItemRowsCompanion(
+        imagePath: Value(previousPhotoPath),
+        synced: Value(snapshot.wasInitiallySynced),
+      ));
+      throw Exception('Database update failed: ${e.message}');
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('[items] removeItemPhoto error: ${e.runtimeType} $e');
+      }
+      // CORRECTION: Safe restoration — only restore if complete snapshot still matches
+      await (_db.update(_db.itemRows)
+            ..where((tbl) =>
+                tbl.id.equals(id) &
+                tbl.businessId.equals(businessId) &
+                tbl.categoryId.equals(snapshot.categoryId) &
+                tbl.name.equals(snapshot.name) &
+                tbl.unitOfMeasure.equals(snapshot.unitOfMeasure) &
+                tbl.sellingPriceSantim.equals(snapshot.sellingPriceSantim) &
+                tbl.reorderThresholdMilli.equals(snapshot.reorderThresholdMilli) &
+                tbl.isActive.equals(snapshot.isActive) &
+                tbl.imagePath.equalsNullable(null)))
+          .write(ItemRowsCompanion(
+        imagePath: Value(previousPhotoPath),
+        synced: Value(snapshot.wasInitiallySynced),
+      ));
+      throw Exception('Database update failed: $e');
+    }
   }
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -300,17 +622,33 @@ class ItemRepository {
         'master_selling_price': Money.fromSantim(row.sellingPriceSantim).toSupabaseString(),
         'reorder_threshold': Quantity.fromMilli(row.reorderThresholdMilli).toSupabaseString(),
         'is_active': row.isActive,
+        'image_path': row.imagePath, // Always include, even when null (required to clear Supabase column)
       };
 
       await _supabase.from(_tableName).upsert(json);
 
-      // Mark as synced locally.
-      await (_db.update(_db.itemRows)
-            ..where((tbl) => tbl.id.equals(id)))
+      // Atomically mark synced=true only if the row still matches the uploaded snapshot.
+      // This UPDATE compares all synchronized fields in the WHERE clause.
+      // If any field changed during the network request, the WHERE fails and no row is updated.
+      final updatedCount = await (_db.update(_db.itemRows)
+            ..where((tbl) =>
+                tbl.id.equals(id) &
+                tbl.businessId.equals(businessId) &
+                tbl.categoryId.equals(row.categoryId) &
+                tbl.name.equals(row.name) &
+                tbl.unitOfMeasure.equals(row.unitOfMeasure) &
+                tbl.sellingPriceSantim.equals(row.sellingPriceSantim) &
+                tbl.reorderThresholdMilli.equals(row.reorderThresholdMilli) &
+                tbl.isActive.equals(row.isActive) &
+                tbl.imagePath.equalsNullable(row.imagePath)))
           .write(const ItemRowsCompanion(synced: Value(true)));
 
       if (kDebugMode) {
-        debugPrint('[sync] items upsert ok: $id');
+        if (updatedCount > 0) {
+          debugPrint('[sync] items upsert ok: $id');
+        } else {
+          debugPrint('[sync] items upsert ok but row changed during sync: $id (left dirty)');
+        }
       }
     } on PostgrestException catch (e) {
       if (kDebugMode) {
@@ -340,6 +678,7 @@ class ItemRepository {
       reorderThreshold: Quantity.fromMilli(row.reorderThresholdMilli),
       barcode: row.barcode,
       imageUrl: row.imageUrl,
+      imagePath: row.imagePath,
       isActive: row.isActive,
     );
   }
@@ -355,10 +694,35 @@ class ItemRepository {
       reorderThresholdMilli: Value(Quantity.fromSupabaseNumeric(json['reorder_threshold']).milli),
       barcode: Value(json['barcode'] as String?),
       imageUrl: Value(json['image_url'] as String?),
+      imagePath: Value(json['image_path'] as String?),
       isActive: Value(json['is_active'] as bool? ?? true),
       synced: const Value(true), // Came from Supabase, so it's synced.
     );
   }
+}
+
+/// Snapshot of item synchronized fields for atomic verification.
+class _ItemSnapshot {
+  _ItemSnapshot({
+    required this.categoryId,
+    required this.name,
+    required this.unitOfMeasure,
+    required this.sellingPriceSantim,
+    required this.reorderThresholdMilli,
+    required this.isActive,
+    required this.imagePath,
+  });
+
+  final String categoryId;
+  final String name;
+  final String unitOfMeasure;
+  final int sellingPriceSantim;
+  final int reorderThresholdMilli;
+  final bool isActive;
+  final String? imagePath;
+
+  /// All items are initially synced when photo operations are allowed.
+  bool get wasInitiallySynced => true;
 }
 
 final itemRepositoryProvider = Provider<ItemRepository>((ref) {

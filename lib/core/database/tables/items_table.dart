@@ -36,8 +36,13 @@ class ItemRows extends Table {
   /// Reserved field — not exposed in the UI for UC-05 (Phase 2).
   TextColumn get barcode => text().nullable()();
 
-  /// Reserved field — not exposed in the UI for UC-05 (Phase 2).
+  /// Legacy field — reserved, not exposed in the UI for UC-05 (Phase 2).
   TextColumn get imageUrl => text().nullable()();
+
+  /// Supabase Storage object path for the item's photo.
+  /// Format: business_id/item_id/photo_<unique-id>.jpg
+  /// Null if no photo uploaded. Photos remain online-only (never synced offline).
+  TextColumn get imagePath => text().nullable()();
 
   /// false = soft-deleted (UC-05 deactivate). Never hard-delete (Rule 4 analogue).
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();

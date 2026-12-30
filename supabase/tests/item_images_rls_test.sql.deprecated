@@ -1,0 +1,156 @@
+-- RLS test for the item-images bucket. Safe to run any time: everything happens
+-- inside one DO block that ends with an intentional exception, so ALL changes
+-- (test categories, items and files) are rolled back automatically. The result
+-- appears as the "error" text: read the PASS / FAIL lines.
+-- Needs: the migration applied, and owners in two different businesses.
+
+do $$
+declare
+  a_uid uuid; a_bid uuid;
+  b_uid uuid; b_bid uuid;
+  cat_a uuid; cat_b uuid;
+  item_a uuid; item_b uuid;
+  pa text; pb text;
+  n int;
+  report text := '';
+begin
+  select id, business_id into a_uid, a_bid
+    from public.profiles
+   where role = 'owner' and business_id is not null
+   order by created_at limit 1;
+  select id, business_id into b_uid, b_bid
+    from public.profiles
+   where role = 'owner' and business_id is not null and business_id <> a_bid
+   order by created_at desc limit 1;
+  if a_uid is null or b_uid is null then
+    raise exception 'Need owners in two different businesses to run this test';
+  end if;
+
+  -- Setup as the database owner (rolled back at the end).
+  insert into public.categories (business_id, name) values (a_bid, 'rls-test-a') returning id into cat_a;
+  insert into public.categories (business_id, name) values (b_bid, 'rls-test-b') returning id into cat_b;
+  insert into public.items (business_id, category_id, name, unit_of_measure, master_selling_price)
+    values (a_bid, cat_a, 'rls-test-item-a', 'piece', 1) returning id into item_a;
+  insert into public.items (business_id, category_id, name, unit_of_measure, master_selling_price)
+    values (b_bid, cat_b, 'rls-test-item-b', 'piece', 1) returning id into item_b;
+  pa := a_bid::text || '/' || item_a::text || '/';
+  pb := b_bid::text || '/' || item_b::text || '/';
+  insert into storage.objects (bucket_id, name) values
+    ('item-images', pa || 'seed_a.jpg'),
+    ('item-images', pb || 'seed_b.jpg');
+
+  -- ===== Owner of business A =====
+  perform set_config('request.jwt.claims', json_build_object(
+    'sub', a_uid, 'role', 'authenticated', 'app_role', 'owner', 'business_id', a_bid)::text, true);
+  set local role authenticated;
+
+  begin
+    insert into storage.objects (bucket_id, name) values ('item-images', pa || 'photo_1.jpg');
+    report := report || E'\nPASS  1 owner uploads to own business and own item';
+  exception when others then
+    report := report || E'\nFAIL  1 owner upload to own business was refused: ' || sqlerrm;
+  end;
+
+  begin
+    insert into storage.objects (bucket_id, name) values ('item-images', pb || 'x.jpg');
+    report := report || E'\nFAIL  2 owner A could upload into business B folder';
+  exception when others then
+    report := report || E'\nPASS  2 owner A refused in business B folder';
+  end;
+
+  begin
+    insert into storage.objects (bucket_id, name)
+      values ('item-images', a_bid::text || '/' || item_b::text || '/x.jpg');
+    report := report || E'\nFAIL  3 owner A could upload for an item of another business';
+  exception when others then
+    report := report || E'\nPASS  3 owner A refused for an item of another business';
+  end;
+
+  select count(*) into n from storage.objects
+   where bucket_id = 'item-images' and name like b_bid::text || '/%';
+  report := report || case when n = 0
+    then E'\nPASS  4a owner A cannot see business B files'
+    else E'\nFAIL  4a owner A can see ' || n || ' business B file(s)' end;
+  select count(*) into n from storage.objects
+   where bucket_id = 'item-images' and name like a_bid::text || '/%';
+  report := report || case when n >= 1
+    then E'\nPASS  4b owner A can see own business files'
+    else E'\nFAIL  4b owner A cannot see own business files' end;
+
+  begin
+    update storage.objects set name = name || '.x'
+     where bucket_id = 'item-images' and name = pa || 'seed_a.jpg';
+    get diagnostics n = row_count;
+    report := report || case when n = 0
+      then E'\nPASS  5 files cannot be renamed or overwritten'
+      else E'\nFAIL  5 owner A changed ' || n || ' file(s)' end;
+  exception when others then
+    report := report || E'\nPASS  5 files cannot be renamed or overwritten (error)';
+  end;
+
+  delete from storage.objects where bucket_id = 'item-images' and name = pb || 'seed_b.jpg';
+  get diagnostics n = row_count;
+  report := report || case when n = 0
+    then E'\nPASS  6 owner A cannot delete business B files'
+    else E'\nFAIL  6 owner A deleted a business B file' end;
+
+  delete from storage.objects where bucket_id = 'item-images' and name = pa || 'seed_a.jpg';
+  get diagnostics n = row_count;
+  report := report || case when n = 1
+    then E'\nPASS  7 owner A deletes own file'
+    else E'\nFAIL  7 owner A could not delete own file (' || n || ' rows)' end;
+
+  -- ===== Staff of business A (same business claim, role staff) =====
+  reset role;
+  perform set_config('request.jwt.claims', json_build_object(
+    'sub', a_uid, 'role', 'authenticated', 'app_role', 'staff', 'business_id', a_bid)::text, true);
+  set local role authenticated;
+
+  select count(*) into n from storage.objects
+   where bucket_id = 'item-images' and name like a_bid::text || '/%';
+  report := report || case when n >= 1
+    then E'\nPASS  8 staff can read own business files'
+    else E'\nFAIL  8 staff cannot read own business files' end;
+
+  begin
+    insert into storage.objects (bucket_id, name) values ('item-images', pa || 'staff.jpg');
+    report := report || E'\nFAIL  9 staff could upload';
+  exception when others then
+    report := report || E'\nPASS  9 staff refused on upload';
+  end;
+
+  delete from storage.objects where bucket_id = 'item-images' and name = pa || 'photo_1.jpg';
+  get diagnostics n = row_count;
+  report := report || case when n = 0
+    then E'\nPASS 10 staff cannot delete'
+    else E'\nFAIL 10 staff deleted a file' end;
+
+  -- ===== Stale token: signed in but no business claim =====
+  reset role;
+  perform set_config('request.jwt.claims',
+    json_build_object('sub', a_uid, 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  select count(*) into n from storage.objects where bucket_id = 'item-images';
+  report := report || case when n = 0
+    then E'\nPASS 11 a token without business claim sees nothing'
+    else E'\nFAIL 11 a token without business claim sees ' || n || ' file(s)' end;
+
+  -- ===== Anonymous visitor =====
+  reset role;
+  perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+  set local role anon;
+  begin
+    select count(*) into n from storage.objects where bucket_id = 'item-images';
+  exception when others then
+    n := 0;
+  end;
+  report := report || case when n = 0
+    then E'\nPASS 12 anonymous visitor sees nothing'
+    else E'\nFAIL 12 anonymous visitor sees ' || n || ' file(s)' end;
+
+  reset role;
+  n := (length(report) - length(replace(report, 'FAIL', ''))) / 4;
+  raise exception 'RLS TEST REPORT (all changes rolled back). RESULT: %',
+    case when n = 0 then 'ALL PASS' else n || ' FAIL' end || report;
+end;
+$$;

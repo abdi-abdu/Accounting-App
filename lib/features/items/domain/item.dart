@@ -16,6 +16,7 @@ class Item {
     required this.reorderThreshold,
     this.barcode,
     this.imageUrl,
+    this.imagePath,
     required this.isActive,
   });
 
@@ -27,7 +28,15 @@ class Item {
   final Money sellingPrice;
   final Quantity reorderThreshold;
   final String? barcode;
+
+  /// Legacy field. Reserved, not exposed in UC-05 UI.
   final String? imageUrl;
+
+  /// Supabase Storage object path for the item's photo.
+  /// Format: business_id/item_id/photo_<unique-id>.jpg
+  /// Null if no photo uploaded. Signed URLs are generated on-demand, never stored.
+  final String? imagePath;
+
   final bool isActive;
 
   Item copyWith({
@@ -40,6 +49,7 @@ class Item {
     Quantity? reorderThreshold,
     String? barcode,
     String? imageUrl,
+    String? imagePath,
     bool? isActive,
   }) {
     return Item(
@@ -52,6 +62,7 @@ class Item {
       reorderThreshold: reorderThreshold ?? this.reorderThreshold,
       barcode: barcode ?? this.barcode,
       imageUrl: imageUrl ?? this.imageUrl,
+      imagePath: imagePath ?? this.imagePath,
       isActive: isActive ?? this.isActive,
     );
   }
@@ -70,6 +81,7 @@ class Item {
           reorderThreshold == other.reorderThreshold &&
           barcode == other.barcode &&
           imageUrl == other.imageUrl &&
+          imagePath == other.imagePath &&
           isActive == other.isActive;
 
   @override
@@ -83,6 +95,7 @@ class Item {
         reorderThreshold,
         barcode,
         imageUrl,
+        imagePath,
         isActive,
       );
 

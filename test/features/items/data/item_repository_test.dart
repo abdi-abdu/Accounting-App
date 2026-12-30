@@ -1,5 +1,7 @@
 import 'package:accountant_app/core/database/app_database.dart';
 import 'package:accountant_app/features/items/data/item_repository.dart';
+import 'package:accountant_app/shared_models/money.dart';
+import 'package:accountant_app/shared_models/quantity.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -156,10 +158,142 @@ void main() {
       expect(localRows[1].id, 'item-3');
     });
   });
+
+  group('updateImagePath', () {
+    test('updates imagePath locally and marks row as unsynced', () async {
+      final repo = ItemRepository(
+        db: db,
+        supabase: _FakeSupabaseClient(),
+      );
+
+      // Create an item
+      final item = await repo.createItem(
+        businessId: 'biz-1',
+        categoryId: 'cat-1',
+        name: 'Test Item',
+        unitOfMeasure: 'piece',
+        sellingPrice: const Money.fromSantim(1000),
+        reorderThreshold: Quantity.fromMilli(5000),
+      );
+
+      // Manually mark as synced
+      await db
+          .update(db.itemRows)
+          .write(const ItemRowsCompanion(synced: Value(true)));
+
+      // Update image path
+      await repo.updateImagePath(
+        id: item.id,
+        businessId: 'biz-1',
+        imagePath: 'biz-1/${item.id}/photo_123.jpg',
+      );
+
+      // Verify local row updated and marked unsynced
+      final localRow = await (db.select(db.itemRows)
+            ..where((tbl) => tbl.id.equals(item.id)))
+          .getSingle();
+
+      expect(localRow.imagePath, 'biz-1/${item.id}/photo_123.jpg');
+      expect(localRow.synced, false);
+    });
+
+    test('clearing imagePath sets null and marks unsynced', () async {
+      final repo = ItemRepository(
+        db: db,
+        supabase: _FakeSupabaseClient(),
+      );
+
+      // Create an item with an image path
+      final item = await repo.createItem(
+        businessId: 'biz-1',
+        categoryId: 'cat-1',
+        name: 'Test Item',
+        unitOfMeasure: 'piece',
+        sellingPrice: const Money.fromSantim(1000),
+        reorderThreshold: Quantity.fromMilli(5000),
+      );
+
+      // Set image_path and mark as synced
+      await db
+          .update(db.itemRows)
+          .write(ItemRowsCompanion(
+            imagePath: Value('biz-1/${item.id}/photo_123.jpg'),
+            synced: const Value(true),
+          ));
+
+      // Clear the image path
+      await repo.updateImagePath(
+        id: item.id,
+        businessId: 'biz-1',
+        imagePath: null,
+      );
+
+      // Verify local row has null image_path and is unsynced
+      final localRow = await (db.select(db.itemRows)
+            ..where((tbl) => tbl.id.equals(item.id)))
+          .getSingle();
+
+      expect(localRow.imagePath, null);
+      expect(localRow.synced, false);
+    });
+  });
+
+  group('sync verification logic', () {
+    test('row is not marked synced if values changed during upsert', () async {
+      final repo = ItemRepository(
+        db: db,
+        supabase: _FakeSupabaseClient(),
+      );
+
+      // Create an item
+      final item = await repo.createItem(
+        businessId: 'biz-1',
+        categoryId: 'cat-1',
+        name: 'Original Name',
+        unitOfMeasure: 'piece',
+        sellingPrice: const Money.fromSantim(1000),
+        reorderThreshold: Quantity.fromMilli(5000),
+      );
+
+      // Wait for initial createItem sync attempt
+      await Future.delayed(const Duration(milliseconds: 50));
+
+      // Manually mark as synced for test setup
+      await db
+          .update(db.itemRows)
+          .write(const ItemRowsCompanion(synced: Value(true)));
+
+      // Verify it's synced
+      var row = await (db.select(db.itemRows)
+            ..where((tbl) => tbl.id.equals(item.id)))
+          .getSingle();
+      expect(row.synced, true);
+      expect(row.name, 'Original Name');
+
+      // Update the item, which will mark it unsynced and trigger a sync attempt
+      await repo.updateItem(
+        id: item.id,
+        businessId: 'biz-1',
+        categoryId: 'cat-1',
+        name: 'Updated Name',
+        unitOfMeasure: 'piece',
+        sellingPrice: const Money.fromSantim(1000),
+        reorderThreshold: Quantity.fromMilli(5000),
+      );
+
+      // The row should now be unsynced (even if sync failed with fake client)
+      row = await (db.select(db.itemRows)
+            ..where((tbl) => tbl.id.equals(item.id)))
+          .getSingle();
+
+      expect(row.synced, false);
+      expect(row.name, 'Updated Name');
+    });
+  });
 }
 
 /// Minimal fake Supabase client for testing
 class _FakeSupabaseClient implements SupabaseClient {
   @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
 }

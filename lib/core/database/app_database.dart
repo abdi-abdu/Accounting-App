@@ -24,10 +24,10 @@ class SchemaVersionMeta extends Table {
 const List<String> itemsV3ToV4Statements = [
   // Step 1: Add the new integer column for milli-units
   'ALTER TABLE item_rows ADD COLUMN reorder_threshold_milli INTEGER NOT NULL DEFAULT 0',
-  
+
   // Step 2: Transform data: multiply by 1000 and round
   'UPDATE item_rows SET reorder_threshold_milli = CAST(ROUND(reorder_threshold * 1000) AS INTEGER)',
-  
+
   // Step 3: Create new table without the old column
   '''
   CREATE TABLE item_rows_new (
@@ -44,7 +44,7 @@ const List<String> itemsV3ToV4Statements = [
     synced INTEGER NOT NULL DEFAULT 0
   )
   ''',
-  
+
   // Step 4: Copy all data to new table
   '''
   INSERT INTO item_rows_new SELECT
@@ -53,10 +53,10 @@ const List<String> itemsV3ToV4Statements = [
     barcode, image_url, is_active, synced
   FROM item_rows
   ''',
-  
+
   // Step 5: Drop old table
   'DROP TABLE item_rows',
-  
+
   // Step 6: Rename new table to original name
   'ALTER TABLE item_rows_new RENAME TO item_rows',
 ];
@@ -69,13 +69,13 @@ const List<String> itemsV3ToV4Statements = [
 @DriftDatabase(tables: [SchemaVersionMeta, CategoryRows, ItemRows, StockBatchRows])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(impl.openConnection());
-  
+
   /// Test-only constructor that accepts an explicit QueryExecutor.
   /// Used by test files with NativeDatabase.memory().
   AppDatabase.withExecutor(super.e);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -101,6 +101,12 @@ class AppDatabase extends _$AppDatabase {
           // v4 → v5: add stock_batches table.
           if (from < 5) {
             await m.createTable(stockBatchRows);
+          }
+          // v5 → v6: add image_path column to items table.
+          if (from < 6) {
+            await m.database.customStatement(
+              'ALTER TABLE item_rows ADD COLUMN image_path TEXT',
+            );
           }
         },
       );
