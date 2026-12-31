@@ -722,4 +722,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get passwordVisibilityHide => 'Hide password';
+
+  @override
+  String get forgotPasswordTitle => 'Forgot Password';
+
+  @override
+  String get forgotPasswordButton => 'Send Reset Link';
+
+  @override
+  String get forgotPasswordEmailSent =>
+      'If an account exists with this email, you will receive a password reset link shortly.';
+
+  @override
+  String get forgotPasswordBackToLogin => 'Back to Sign In';
+
+  @override
+  String get resetPasswordTitle => 'Set New Password';
+
+  @override
+  String get resetPasswordNewPasswordLabel => 'New Password';
+
+  @override
+  String get resetPasswordConfirmPasswordLabel => 'Confirm New Password';
+
+  @override
+  String get resetPasswordSubmitButton => 'Update Password';
+
+  @override
+  String get resetPasswordSuccess =>
+      'Password updated successfully. You can now sign in with your new password.';
+
+  @override
+  String get resetPasswordExpiredSession =>
+      'This reset link has expired or is invalid. Please request a new one.';
+
+  @override
+  String get resetPasswordBackToLogin => 'Back to Sign In';
+
+  @override
+  String get resetPasswordRequestNew => 'Request New Link';
 }

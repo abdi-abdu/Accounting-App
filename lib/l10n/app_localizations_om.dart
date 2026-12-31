@@ -730,4 +730,44 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get passwordVisibilityHide => 'Jecha iccitii dhoksi';
+
+  @override
+  String get forgotPasswordTitle => 'Jecha Iccitii Irraanfatte';
+
+  @override
+  String get forgotPasswordButton =>
+      'Hidhannoo Irra Deebi\'ii Jalqabsiisaa Ergi';
+
+  @override
+  String get forgotPasswordEmailSent =>
+      'Yoo akkaawuntiin imeelii kanaan jiraate, hidhannoon jecha iccitii irra deebi\'ii jalqabsiisaa yeroo gabaabaa keessatti ni dhufa.';
+
+  @override
+  String get forgotPasswordBackToLogin => 'Gara Seenuutti Deebi\'i';
+
+  @override
+  String get resetPasswordTitle => 'Jecha Iccitii Haaraa Galchi';
+
+  @override
+  String get resetPasswordNewPasswordLabel => 'Jecha Iccitii Haaraa';
+
+  @override
+  String get resetPasswordConfirmPasswordLabel => 'Jecha Iccitii Mirkaneessi';
+
+  @override
+  String get resetPasswordSubmitButton => 'Jecha Iccitii Haaromsi';
+
+  @override
+  String get resetPasswordSuccess =>
+      'Jecha iccitiin milkaa\'inaan haaromfameera. Amma jecha iccitii haaraa keessaniin seenuu dandeessu.';
+
+  @override
+  String get resetPasswordExpiredSession =>
+      'Hidhannoon irra deebi\'ii jalqabsiisaa kun yeroon isaa darbeera ykn sirrii miti. Maaloo haaraa gaafadhaa.';
+
+  @override
+  String get resetPasswordBackToLogin => 'Gara Seenuutti Deebi\'i';
+
+  @override
+  String get resetPasswordRequestNew => 'Hidhannoo Haaraa Gaafadhu';
 }

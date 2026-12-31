@@ -317,5 +317,54 @@
   "passwordVisibilityHide": "Jecha iccitii dhoksi",
   "@passwordVisibilityHide": {
     "description": "Best-effort translation, needs native-speaker review"
+  },
+
+  "forgotPasswordTitle": "Jecha Iccitii Irraanfatte",
+  "@forgotPasswordTitle": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "forgotPasswordButton": "Hidhannoo Irra Deebi'ii Jalqabsiisaa Ergi",
+  "@forgotPasswordButton": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "forgotPasswordEmailSent": "Yoo akkaawuntiin imeelii kanaan jiraate, hidhannoon jecha iccitii irra deebi'ii jalqabsiisaa yeroo gabaabaa keessatti ni dhufa.",
+  "@forgotPasswordEmailSent": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "forgotPasswordBackToLogin": "Gara Seenuutti Deebi'i",
+  "@forgotPasswordBackToLogin": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "resetPasswordTitle": "Jecha Iccitii Haaraa Galchi",
+  "@resetPasswordTitle": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "resetPasswordNewPasswordLabel": "Jecha Iccitii Haaraa",
+  "@resetPasswordNewPasswordLabel": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "resetPasswordConfirmPasswordLabel": "Jecha Iccitii Mirkaneessi",
+  "@resetPasswordConfirmPasswordLabel": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "resetPasswordSubmitButton": "Jecha Iccitii Haaromsi",
+  "@resetPasswordSubmitButton": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "resetPasswordSuccess": "Jecha iccitiin milkaa'inaan haaromfameera. Amma jecha iccitii haaraa keessaniin seenuu dandeessu.",
+  "@resetPasswordSuccess": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "resetPasswordExpiredSession": "Hidhannoon irra deebi'ii jalqabsiisaa kun yeroon isaa darbeera ykn sirrii miti. Maaloo haaraa gaafadhaa.",
+  "@resetPasswordExpiredSession": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "resetPasswordBackToLogin": "Gara Seenuutti Deebi'i",
+  "@resetPasswordBackToLogin": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "resetPasswordRequestNew": "Hidhannoo Haaraa Gaafadhu",
+  "@resetPasswordRequestNew": {
+    "description": "Best-effort translation, needs native-speaker review"
   }
 }

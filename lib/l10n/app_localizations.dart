@@ -1401,6 +1401,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hide password'**
   String get passwordVisibilityHide;
+
+  /// No description provided for @forgotPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot Password'**
+  String get forgotPasswordTitle;
+
+  /// No description provided for @forgotPasswordButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Reset Link'**
+  String get forgotPasswordButton;
+
+  /// No description provided for @forgotPasswordEmailSent.
+  ///
+  /// In en, this message translates to:
+  /// **'If an account exists with this email, you will receive a password reset link shortly.'**
+  String get forgotPasswordEmailSent;
+
+  /// No description provided for @forgotPasswordBackToLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Sign In'**
+  String get forgotPasswordBackToLogin;
+
+  /// No description provided for @resetPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set New Password'**
+  String get resetPasswordTitle;
+
+  /// No description provided for @resetPasswordNewPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New Password'**
+  String get resetPasswordNewPasswordLabel;
+
+  /// No description provided for @resetPasswordConfirmPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm New Password'**
+  String get resetPasswordConfirmPasswordLabel;
+
+  /// No description provided for @resetPasswordSubmitButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Password'**
+  String get resetPasswordSubmitButton;
+
+  /// No description provided for @resetPasswordSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Password updated successfully. You can now sign in with your new password.'**
+  String get resetPasswordSuccess;
+
+  /// No description provided for @resetPasswordExpiredSession.
+  ///
+  /// In en, this message translates to:
+  /// **'This reset link has expired or is invalid. Please request a new one.'**
+  String get resetPasswordExpiredSession;
+
+  /// No description provided for @resetPasswordBackToLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Sign In'**
+  String get resetPasswordBackToLogin;
+
+  /// No description provided for @resetPasswordRequestNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Request New Link'**
+  String get resetPasswordRequestNew;
 }
 
 class _AppLocalizationsDelegate

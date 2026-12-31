@@ -88,7 +88,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       _isLoading = true;
       _authFailure = null;
     });
-    
+
     try {
       await ref.read(authRepositoryProvider).signIn(
             email: email,
@@ -244,6 +244,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         TextButton(
           onPressed: () => context.go('/signup'),
           child: Text(l10n.noAccountYet),
+        ),
+        const SizedBox(height: AppTokens.spacing8),
+        TextButton(
+          onPressed: () => context.go('/forgot-password'),
+          child: Text(l10n.forgotPasswordTitle),
         ),
         const SizedBox(height: AppTokens.spacing24),
       ],

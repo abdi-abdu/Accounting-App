@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -25,6 +26,36 @@ class AuthRepository {
   User? get currentUser => _client.auth.currentUser;
 
   Stream<AuthState> get onAuthStateChange => _client.auth.onAuthStateChange;
+
+  /// Sends a password reset email to the specified address.
+  /// The email will contain a link that redirects to the app's current origin
+  /// plus /reset-password, where the user can set a new password.
+  ///
+  /// For web, uses the current window location origin. The redirect URL is
+  /// constructed dynamically to work in both development and production.
+  Future<void> resetPasswordForEmail(String email) async {
+    // On web, construct redirect URL from current origin
+    String? redirectTo;
+    if (kIsWeb) {
+      // Use window.location.origin + /reset-password
+      // This works in both dev (http://localhost:XXXX) and production
+      redirectTo = '${Uri.base.origin}/reset-password';
+    }
+
+    await _client.auth.resetPasswordForEmail(
+      email,
+      redirectTo: redirectTo,
+    );
+  }
+
+  /// Updates the current user's password.
+  /// Requires an active recovery session (after clicking the reset link)
+  /// or an authenticated user session.
+  Future<UserResponse> updatePassword(String newPassword) {
+    return _client.auth.updateUser(
+      UserAttributes(password: newPassword),
+    );
+  }
 }
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {

@@ -7,7 +7,9 @@ import '../../features/dashboard/presentation/screens/home_screen.dart';
 import '../../features/items/presentation/screens/items_screen.dart';
 import '../../features/more/presentation/screens/more_screen.dart';
 import '../../features/onboarding/presentation/screens/business_setup_screen.dart';
+import '../../features/onboarding/presentation/screens/forgot_password_screen.dart';
 import '../../features/onboarding/presentation/screens/login_screen.dart';
+import '../../features/onboarding/presentation/screens/reset_password_screen.dart';
 import '../../features/onboarding/presentation/screens/signup_screen.dart';
 import '../../features/onboarding/presentation/screens/splash_screen.dart';
 import '../../features/stock/presentation/screens/stock_screen.dart';
@@ -21,6 +23,7 @@ import '../theme/app_tokens.dart';
 final appRouterProvider = Provider<GoRouter>((ref) {
   final authState = ref.watch(authStateProvider);
   final profileAsync = ref.watch(currentProfileProvider);
+  final isPasswordRecovery = ref.watch(isPasswordRecoveryProvider);
 
   return GoRouter(
     initialLocation: '/splash',
@@ -29,6 +32,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/splash', builder: (context, state) => const SplashScreen()),
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       GoRoute(path: '/signup', builder: (context, state) => const SignUpScreen()),
+      GoRoute(path: '/forgot-password', builder: (context, state) => const ForgotPasswordScreen()),
+      GoRoute(path: '/reset-password', builder: (context, state) => const ResetPasswordScreen()),
       GoRoute(path: '/business-setup', builder: (context, state) => const BusinessSetupScreen()),
 
       // Shell routes: authenticated screens with navigation
@@ -84,9 +89,35 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final isAuthRoute = loc == '/login' || loc == '/signup';
       final isSplash = loc == '/splash';
       final isBusinessSetup = loc == '/business-setup';
+      final isForgotPassword = loc == '/forgot-password';
+      final isResetPassword = loc == '/reset-password';
 
       // Still resolving auth state on first load — stay on splash.
       if (authState.isLoading && isSplash) return null;
+
+      // Password recovery routes handling
+      if (isForgotPassword || isResetPassword) {
+        // If auth state is still loading and we're on reset-password,
+        // wait for initialization to complete before redirecting.
+        // This prevents race condition where router evaluates before
+        // Supabase SDK finishes processing the recovery deep link.
+        if (isResetPassword && authState.isLoading) {
+          return null; // Stay on reset-password while auth initializes
+        }
+
+        // If in password recovery session, allow /reset-password
+        if (isPasswordRecovery && isResetPassword) return null;
+
+        // Allow /forgot-password for anyone
+        if (isForgotPassword) return null;
+
+        // If logged in normally (not recovery), redirect to home
+        // This prevents normal authenticated users from accessing reset screen
+        if (isLoggedIn && !isPasswordRecovery && isResetPassword) return '/home';
+
+        // Allow unauthenticated access to both routes
+        if (!isLoggedIn) return null;
+      }
 
       if (!isLoggedIn) {
         return isAuthRoute ? null : '/login';

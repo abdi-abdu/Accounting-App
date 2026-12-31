@@ -713,4 +713,43 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get passwordVisibilityHide => 'የይለፍ ቃል ደብቅ';
+
+  @override
+  String get forgotPasswordTitle => 'የይለፍ ቃል ረሱ';
+
+  @override
+  String get forgotPasswordButton => 'የማስጀመሪያ አገናኝ ላክ';
+
+  @override
+  String get forgotPasswordEmailSent =>
+      'በዚህ ኢሜል መለያ ካለ፣ የይለፍ ቃል ዳግም ማስጀመሪያ አገናኝ በቅርቡ ይደርስዎታል።';
+
+  @override
+  String get forgotPasswordBackToLogin => 'ወደ መግቢያ ተመለስ';
+
+  @override
+  String get resetPasswordTitle => 'አዲስ የይለፍ ቃል ያስገቡ';
+
+  @override
+  String get resetPasswordNewPasswordLabel => 'አዲስ የይለፍ ቃል';
+
+  @override
+  String get resetPasswordConfirmPasswordLabel => 'የይለፍ ቃል ያረጋግጡ';
+
+  @override
+  String get resetPasswordSubmitButton => 'የይለፍ ቃል አዘምን';
+
+  @override
+  String get resetPasswordSuccess =>
+      'የይለፍ ቃሉ በተሳካ ሁኔታ ተዘምኗል። አሁን በአዲሱ የይለፍ ቃልዎ መግባት ይችላሉ።';
+
+  @override
+  String get resetPasswordExpiredSession =>
+      'ይህ የማስጀመሪያ አገናኝ ጊዜው አልፎበታል ወይም ልክ ያልሆነ ነው። እባክዎ አዲስ ይጠይቁ።';
+
+  @override
+  String get resetPasswordBackToLogin => 'ወደ መግቢያ ተመለስ';
+
+  @override
+  String get resetPasswordRequestNew => 'አዲስ አገናኝ ይጠይቁ';
 }

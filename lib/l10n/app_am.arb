@@ -314,5 +314,54 @@
   "passwordVisibilityHide": "የይለፍ ቃል ደብቅ",
   "@passwordVisibilityHide": {
     "description": "Best-effort translation, needs native-speaker review"
+  },
+
+  "forgotPasswordTitle": "የይለፍ ቃል ረሱ",
+  "@forgotPasswordTitle": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "forgotPasswordButton": "የማስጀመሪያ አገናኝ ላክ",
+  "@forgotPasswordButton": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "forgotPasswordEmailSent": "በዚህ ኢሜል መለያ ካለ፣ የይለፍ ቃል ዳግም ማስጀመሪያ አገናኝ በቅርቡ ይደርስዎታል።",
+  "@forgotPasswordEmailSent": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "forgotPasswordBackToLogin": "ወደ መግቢያ ተመለስ",
+  "@forgotPasswordBackToLogin": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "resetPasswordTitle": "አዲስ የይለፍ ቃል ያስገቡ",
+  "@resetPasswordTitle": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "resetPasswordNewPasswordLabel": "አዲስ የይለፍ ቃል",
+  "@resetPasswordNewPasswordLabel": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "resetPasswordConfirmPasswordLabel": "የይለፍ ቃል ያረጋግጡ",
+  "@resetPasswordConfirmPasswordLabel": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "resetPasswordSubmitButton": "የይለፍ ቃል አዘምን",
+  "@resetPasswordSubmitButton": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "resetPasswordSuccess": "የይለፍ ቃሉ በተሳካ ሁኔታ ተዘምኗል። አሁን በአዲሱ የይለፍ ቃልዎ መግባት ይችላሉ።",
+  "@resetPasswordSuccess": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "resetPasswordExpiredSession": "ይህ የማስጀመሪያ አገናኝ ጊዜው አልፎበታል ወይም ልክ ያልሆነ ነው። እባክዎ አዲስ ይጠይቁ።",
+  "@resetPasswordExpiredSession": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "resetPasswordBackToLogin": "ወደ መግቢያ ተመለስ",
+  "@resetPasswordBackToLogin": {
+    "description": "Best-effort translation, needs native-speaker review"
+  },
+  "resetPasswordRequestNew": "አዲስ አገናኝ ይጠይቁ",
+  "@resetPasswordRequestNew": {
+    "description": "Best-effort translation, needs native-speaker review"
   }
 }

@@ -12,6 +12,57 @@ final authStateProvider = StreamProvider<AuthState>((ref) {
   return ref.watch(authRepositoryProvider).onAuthStateChange;
 });
 
+/// Notifier that tracks whether the app is in a password recovery session.
+/// This state persists across auth events until explicitly cleared.
+class PasswordRecoveryNotifier extends Notifier<bool> {
+  @override
+  bool build() {
+    // Listen to auth state changes
+    ref.listen<AsyncValue<AuthState>>(authStateProvider, (previous, next) {
+      next.whenData((authState) {
+        final event = authState.event;
+
+        // Establish recovery state when passwordRecovery event fires
+        if (event == AuthChangeEvent.passwordRecovery) {
+          state = true;
+        }
+
+        // Clear recovery state on sign out
+        else if (event == AuthChangeEvent.signedOut) {
+          state = false;
+        }
+
+        // Clear recovery state after successful sign-in following password update
+        else if (event == AuthChangeEvent.signedIn && state == true) {
+          // Password update triggers signedIn - clear recovery state
+          final user = ref.read(authRepositoryProvider).currentUser;
+          if (user != null) {
+            state = false;
+          }
+        }
+      });
+    });
+
+    // Initial state is false (not in recovery)
+    return false;
+  }
+
+  /// Manually clear recovery state (called after successful password update)
+  void clearRecoveryState() {
+    state = false;
+  }
+}
+
+/// Provides true when the app is in a password recovery session.
+/// This is a temporary authenticated state that allows password updates but
+/// should not grant access to the main app.
+///
+/// Unlike the previous event-based implementation, this persists across
+/// auth events like tokenRefreshed until explicitly cleared.
+final isPasswordRecoveryProvider = NotifierProvider<PasswordRecoveryNotifier, bool>(
+  PasswordRecoveryNotifier.new,
+);
+
 /// A minimal read model for "who is logged in and what can they do" —
 /// role and business_id come from the `profiles` table, which itself
 /// mirrors the JWT claims set by the custom_access_token_hook (Module 7 §9).

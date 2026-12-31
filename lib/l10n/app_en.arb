@@ -301,5 +301,18 @@
   "authErrorBusinessNameRequired": "Business name is required.",
   "authErrorFullNameRequired": "Full name is required.",
   "passwordVisibilityShow": "Show password",
-  "passwordVisibilityHide": "Hide password"
+  "passwordVisibilityHide": "Hide password",
+
+  "forgotPasswordTitle": "Forgot Password",
+  "forgotPasswordButton": "Send Reset Link",
+  "forgotPasswordEmailSent": "If an account exists with this email, you will receive a password reset link shortly.",
+  "forgotPasswordBackToLogin": "Back to Sign In",
+  "resetPasswordTitle": "Set New Password",
+  "resetPasswordNewPasswordLabel": "New Password",
+  "resetPasswordConfirmPasswordLabel": "Confirm New Password",
+  "resetPasswordSubmitButton": "Update Password",
+  "resetPasswordSuccess": "Password updated successfully. You can now sign in with your new password.",
+  "resetPasswordExpiredSession": "This reset link has expired or is invalid. Please request a new one.",
+  "resetPasswordBackToLogin": "Back to Sign In",
+  "resetPasswordRequestNew": "Request New Link"
 }
